@@ -69,7 +69,7 @@ type commitFailTx struct {
 }
 
 func (tx *commitFailTx) Commit() error {
-	if err := tx.Tx.Rollback(); err != nil {
+	if err := tx.Rollback(); err != nil {
 		return err
 	}
 
