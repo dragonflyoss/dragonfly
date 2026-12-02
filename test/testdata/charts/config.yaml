@@ -131,6 +131,9 @@ client:
             - hostNamespace: ghcr.io
               serverAddr: https://ghcr.io
               capabilities: ['pull', 'resolve']
+            - hostNamespace: registry.dragonfly-e2e.svc.cluster.local:5000
+              serverAddr: http://registry.dragonfly-e2e.svc.cluster.local:5000
+              capabilities: ['pull', 'resolve']
   config:
     host:
       schedulerClusterID: 1
@@ -141,12 +144,16 @@ client:
     log:
       level: debug
     proxy:
+      manifestTagCache:
+        enable: true
       server:
         requestRateLimit: 4000
       prefetch: false
       registryMirror:
         addr: https://index.docker.io
       rules:
+        - regex: registry.dragonfly-e2e.svc.*
+          schedulingPolicy: always
         - regex: blobs/sha256.*
         - regex: file-server.*
         - regex: dufs.dragonfly-e2e.svc.*

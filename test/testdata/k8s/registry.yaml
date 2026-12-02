@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dragonfly-e2e
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: registry
+  namespace: dragonfly-e2e
+spec:
+  selector:
+    app: dragonfly
+    component: registry
+  type: ClusterIP
+  ports:
+  - name: server
+    port: 5000
+    protocol: TCP
+    targetPort: 5000
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registry
+  namespace: dragonfly-e2e
+spec:
+  selector:
+    matchLabels:
+      app: dragonfly
+      component: registry
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: dragonfly
+        component: registry
+    spec:
+      enableServiceLinks: false
+      containers:
+      - name: registry
+        image: registry:3.1.2
+        imagePullPolicy: "IfNotPresent"
+        ports:
+        - containerPort: 5000
+        readinessProbe:
+          httpGet:
+            path: /v2/
+            port: 5000
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: registry-images
+  namespace: dragonfly-e2e
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: skopeo
+        image: quay.io/skopeo/stable:v1.25.1
+        command: ["sh", "-c"]
+        args:
+        - |
+          set -e
+          for image in dragonflyoss/dragonfly/scheduler:v2.2.0 dragonflyoss/dragonfly/scheduler:v2.3.0; do
+            skopeo copy --all --preserve-digests --dest-tls-verify=false docker://ghcr.io/$image docker://registry.dragonfly-e2e.svc.cluster.local:5000/$image
+          done

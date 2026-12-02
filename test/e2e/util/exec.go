@@ -25,6 +25,9 @@ import (
 
 const (
 	kindDockerContainer = "kind-worker"
+
+	// kindControlPlaneDockerContainer is the docker container of the kind control plane node.
+	kindControlPlaneDockerContainer = "kind-control-plane"
 )
 
 func DockerCommand(arg ...string) *exec.Cmd {
@@ -46,6 +49,14 @@ func CriCtlCommand(arg ...string) *exec.Cmd {
 	extArgs := []string{"/usr/local/bin/crictl"}
 	extArgs = append(extArgs, arg...)
 	return DockerCommand(extArgs...)
+}
+
+// ControlPlaneCriCtlCommand returns the crictl command in the kind control plane node.
+func ControlPlaneCriCtlCommand(arg ...string) *exec.Cmd {
+	extArgs := []string{"exec", "-i", kindControlPlaneDockerContainer, "/usr/local/bin/crictl"}
+	extArgs = append(extArgs, arg...)
+	fmt.Printf(`docker %s exec: "crictl" "%s"\n`, kindControlPlaneDockerContainer, strings.Join(arg, `" "`))
+	return exec.Command("docker", extArgs...)
 }
 
 func KubeCtlCommand(arg ...string) *exec.Cmd {

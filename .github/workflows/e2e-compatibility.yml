@@ -51,10 +51,10 @@ jobs:
             chart-name: seedClient
           - mode: lightweight
             charts-config: test/testdata/charts/config.yaml
-            skip: 'Manager|Rate Limit|Dfcache|Preheat and Delete Image Using Scheduler'
+            skip: 'Manager|Rate Limit|Dfcache|Preheat and Delete Image Using Scheduler|Manifest Tag Cache|Registry Failover'
           - mode: with-manager
             charts-config: test/testdata/charts/config-with-manager.yaml
-            skip: 'Rate Limit|Preheat and Delete Image Using Scheduler'
+            skip: 'Rate Limit|Preheat and Delete Image Using Scheduler|Manifest Tag Cache|Registry Failover'
 
     steps:
       - name: Free Disk Space (Ubuntu)
