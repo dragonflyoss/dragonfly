@@ -17,6 +17,7 @@
 package util
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os/exec"
@@ -25,14 +26,25 @@ import (
 
 const (
 	kindDockerContainer = "kind-worker"
+
+	// kindControlPlaneDockerContainer is the docker container of the kind control plane node.
+	kindControlPlaneDockerContainer = "kind-control-plane"
 )
 
+// DockerCommandOnNodeContext returns the docker exec command in the specified kind node container with context.
+func DockerCommandOnNodeContext(ctx context.Context, node string, arg ...string) *exec.Cmd {
+	extArgs := append([]string{"exec", "-i", node}, arg...)
+	fmt.Printf("docker %s exec: %q\n", node, strings.Join(arg, " "))
+	return exec.CommandContext(ctx, "docker", extArgs...)
+}
+
+// DockerCommandOnNode returns the docker exec command in the specified kind node container.
+func DockerCommandOnNode(node string, arg ...string) *exec.Cmd {
+	return DockerCommandOnNodeContext(context.Background(), node, arg...)
+}
+
 func DockerCommand(arg ...string) *exec.Cmd {
-	container := kindDockerContainer
-	extArgs := []string{"exec", "-i", container}
-	extArgs = append(extArgs, arg...)
-	fmt.Printf(`docker %s exec: "%s"\n`, container, strings.Join(arg, `" "`))
-	return exec.Command("docker", extArgs...)
+	return DockerCommandOnNode(kindDockerContainer, arg...)
 }
 
 func DockerCopy(dst, src string) *exec.Cmd {
@@ -46,6 +58,18 @@ func CriCtlCommand(arg ...string) *exec.Cmd {
 	extArgs := []string{"/usr/local/bin/crictl"}
 	extArgs = append(extArgs, arg...)
 	return DockerCommand(extArgs...)
+}
+
+// CriCtlCommandContext returns the crictl command in the kind worker node with context.
+func CriCtlCommandContext(ctx context.Context, arg ...string) *exec.Cmd {
+	extArgs := append([]string{"/usr/local/bin/crictl"}, arg...)
+	return DockerCommandOnNodeContext(ctx, kindDockerContainer, extArgs...)
+}
+
+// ControlPlaneCriCtlCommand returns the crictl command in the kind control plane node.
+func ControlPlaneCriCtlCommand(arg ...string) *exec.Cmd {
+	extArgs := append([]string{"/usr/local/bin/crictl"}, arg...)
+	return DockerCommandOnNode(kindControlPlaneDockerContainer, extArgs...)
 }
 
 func KubeCtlCommand(arg ...string) *exec.Cmd {
