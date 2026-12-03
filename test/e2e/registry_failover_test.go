@@ -18,6 +18,8 @@ package e2e
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2" //nolint
@@ -32,41 +34,69 @@ var _ = Describe("Registry Failover", func() {
 			pullWhenRegistryIsUnavailable(
 				fmt.Sprintf("%s/dragonflyoss/dragonfly/scheduler@sha256:8f2e4d12cbe314d28d2deeab6be5ac1368935be5f2f9a7b42f39373e35b09fc3", util.RegistryHost),
 				[]string{"DROP"},
-				"14be5bdf3b074461538dfecfb95537b7920288fcb5f9197e61336a71d4fff938",
+				[]string{
+					"8f2e4d12cbe314d28d2deeab6be5ac1368935be5f2f9a7b42f39373e35b09fc3",
+					"14be5bdf3b074461538dfecfb95537b7920288fcb5f9197e61336a71d4fff938",
+				},
 			)
 		})
 	})
 })
 
-func pullWhenRegistryIsUnavailable(image string, target []string, taskID string) {
+func pullWhenRegistryIsUnavailable(image string, target, taskIDs []string) {
+	GinkgoHelper()
+
 	out, err := util.ControlPlaneCriCtlCommand("pull", image).CombinedOutput()
 	fmt.Println(string(out))
 	Expect(err).NotTo(HaveOccurred())
-
-	ip, err := util.GetRegistryPodIP()
-	Expect(err).NotTo(HaveOccurred())
-
-	rule := append([]string{"OUTPUT", "-d", ip, "-p", "tcp", "-j"}, target...)
-	out, err = util.DockerCommand(append([]string{"iptables", "-I"}, rule...)...).CombinedOutput()
-	fmt.Println(string(out))
-	Expect(err).NotTo(HaveOccurred())
 	DeferCleanup(func() {
-		out, err := util.DockerCommand(append([]string{"iptables", "-D"}, rule...)...).CombinedOutput()
+		out, err := util.ControlPlaneCriCtlCommand("rmi", image).CombinedOutput()
 		fmt.Println(string(out))
 		Expect(err).NotTo(HaveOccurred())
 	})
 
-	// The tag is announced to the scheduler in the background after the first pull.
+	pod, err := util.GetRegistryPod()
+	Expect(err).NotTo(HaveOccurred())
+
+	iptablesBin := "iptables"
+	if pod.IP.Is6() {
+		iptablesBin = "ip6tables"
+	}
+
+	for _, chain := range []string{"OUTPUT", "FORWARD"} {
+		rule := slices.Concat([]string{chain, "-d", pod.IP.String(), "-p", "tcp", "--dport", util.RegistryPort, "-j"}, target)
+		out, err = util.DockerCommandOnNode(pod.NodeName, slices.Concat([]string{iptablesBin, "-w", "-I"}, rule)...).CombinedOutput()
+		fmt.Println(string(out))
+		Expect(err).NotTo(HaveOccurred())
+		DeferCleanup(func() {
+			out, err := util.DockerCommandOnNode(pod.NodeName, slices.Concat([]string{iptablesBin, "-w", "-D"}, rule)...).CombinedOutput()
+			fmt.Println(string(out))
+			Expect(err).NotTo(HaveOccurred())
+		})
+	}
+
+	// Wait for the background manifest tag announcement and peer task state to be visible on the scheduler.
 	Eventually(func() error {
 		out, err := util.CriCtlCommand("pull", image).CombinedOutput()
 		fmt.Println(string(out))
-		return err
+		if err != nil {
+			return fmt.Errorf("crictl pull %s: %w: %s", image, err, strings.TrimSpace(string(out)))
+		}
+
+		return nil
 	}, 3*time.Minute, 5*time.Second).Should(Succeed())
+	DeferCleanup(func() {
+		out, err := util.CriCtlCommand("rmi", image).CombinedOutput()
+		fmt.Println(string(out))
+		Expect(err).NotTo(HaveOccurred())
+	})
 
 	clientPod, err := util.ClientExec()
 	Expect(err).NotTo(HaveOccurred())
 
-	sha256sum, err := util.CalculateSha256ByTaskID([]*util.PodExec{clientPod}, taskID)
-	Expect(err).NotTo(HaveOccurred())
-	Expect(sha256sum).To(Equal(taskID))
+	for _, taskID := range taskIDs {
+		sha256sum, err := util.CalculateSha256ByTaskID([]*util.PodExec{clientPod}, taskID)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(sha256sum).To(Equal(taskID))
+	}
 }

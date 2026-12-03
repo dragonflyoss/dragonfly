@@ -30,12 +30,15 @@ const (
 	kindControlPlaneDockerContainer = "kind-control-plane"
 )
 
-func DockerCommand(arg ...string) *exec.Cmd {
-	container := kindDockerContainer
-	extArgs := []string{"exec", "-i", container}
-	extArgs = append(extArgs, arg...)
-	fmt.Printf(`docker %s exec: "%s"\n`, container, strings.Join(arg, `" "`))
+// DockerCommandOnNode returns the docker exec command in the specified kind node container.
+func DockerCommandOnNode(node string, arg ...string) *exec.Cmd {
+	extArgs := append([]string{"exec", "-i", node}, arg...)
+	fmt.Printf("docker %s exec: %q\n", node, strings.Join(arg, " "))
 	return exec.Command("docker", extArgs...)
+}
+
+func DockerCommand(arg ...string) *exec.Cmd {
+	return DockerCommandOnNode(kindDockerContainer, arg...)
 }
 
 func DockerCopy(dst, src string) *exec.Cmd {
@@ -53,10 +56,8 @@ func CriCtlCommand(arg ...string) *exec.Cmd {
 
 // ControlPlaneCriCtlCommand returns the crictl command in the kind control plane node.
 func ControlPlaneCriCtlCommand(arg ...string) *exec.Cmd {
-	extArgs := []string{"exec", "-i", kindControlPlaneDockerContainer, "/usr/local/bin/crictl"}
-	extArgs = append(extArgs, arg...)
-	fmt.Printf(`docker %s exec: "crictl" "%s"\n`, kindControlPlaneDockerContainer, strings.Join(arg, `" "`))
-	return exec.Command("docker", extArgs...)
+	extArgs := append([]string{"/usr/local/bin/crictl"}, arg...)
+	return DockerCommandOnNode(kindControlPlaneDockerContainer, extArgs...)
 }
 
 func KubeCtlCommand(arg ...string) *exec.Cmd {

@@ -30,7 +30,7 @@ var _ = Describe("Manifest Tag Cache", func() {
 			pullWhenRegistryIsUnavailable(
 				fmt.Sprintf("%s/dragonflyoss/dragonfly/scheduler:v2.2.0", util.RegistryHost),
 				[]string{"REJECT", "--reject-with", "tcp-reset"},
-				"e26acdf46d241e99f7813cf5479a60ff4701078890e790cae2bda628069d2b17",
+				[]string{"e26acdf46d241e99f7813cf5479a60ff4701078890e790cae2bda628069d2b17"},
 			)
 		})
 	})

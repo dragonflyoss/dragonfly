@@ -45,10 +45,12 @@ spec:
         imagePullPolicy: "IfNotPresent"
         ports:
         - containerPort: 5000
-        readinessProbe:
+        startupProbe:
           httpGet:
             path: /v2/
             port: 5000
+          periodSeconds: 2
+          failureThreshold: 30
 
 ---
 apiVersion: batch/v1
@@ -64,10 +66,11 @@ spec:
       containers:
       - name: skopeo
         image: quay.io/skopeo/stable:v1.25.1
+        imagePullPolicy: "IfNotPresent"
         command: ["sh", "-c"]
         args:
         - |
           set -e
           for image in dragonflyoss/dragonfly/scheduler:v2.2.0 dragonflyoss/dragonfly/scheduler:v2.3.0; do
-            skopeo copy --all --preserve-digests --dest-tls-verify=false docker://ghcr.io/$image docker://registry.dragonfly-e2e.svc.cluster.local:5000/$image
+            skopeo copy --all --preserve-digests --retry-times 5 --retry-delay 5s --dest-tls-verify=false docker://ghcr.io/$image docker://registry.dragonfly-e2e.svc.cluster.local:5000/$image
           done
