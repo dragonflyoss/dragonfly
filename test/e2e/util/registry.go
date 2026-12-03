@@ -17,8 +17,10 @@
 package util
 
 import (
+	"errors"
 	"fmt"
 	"net/netip"
+	"slices"
 	"strings"
 )
 
@@ -33,10 +35,16 @@ const (
 	registryNamespace = "dragonfly-e2e"
 )
 
+var (
+	// registryIPTablesChains are the iptables chains blocked on the registry node
+	// to isolate both hostNetwork clients (OUTPUT) and pod traffic (FORWARD).
+	registryIPTablesChains = []string{"OUTPUT", "FORWARD"}
+)
+
 // RegistryPod holds the IP address and node name of the running registry pod.
 type RegistryPod struct {
 	// IP is the IP address of the registry pod.
-	IP netip.Addr
+	IP string
 
 	// NodeName is the name of the node hosting the registry pod.
 	NodeName string
@@ -57,13 +65,45 @@ func GetRegistryPod() (*RegistryPod, error) {
 		return nil, fmt.Errorf("unexpected registry pod output: %q", strings.TrimSpace(string(out)))
 	}
 
-	ip, err := netip.ParseAddr(fields[0])
-	if err != nil {
+	if _, err := netip.ParseAddr(fields[0]); err != nil {
 		return nil, fmt.Errorf("parse registry pod ip %q: %w", fields[0], err)
 	}
 
 	return &RegistryPod{
-		IP:       ip,
+		IP:       fields[0],
 		NodeName: fields[1],
 	}, nil
+}
+
+// Block inserts iptables rules on the registry node to block TCP traffic to the registry pod.
+func (r *RegistryPod) Block(target ...string) error {
+	for i, chain := range registryIPTablesChains {
+		args := slices.Concat([]string{"iptables", "-w", "-I", chain, "-d", r.IP, "-p", "tcp", "--dport", RegistryPort, "-j"}, target)
+		out, err := DockerCommandOnNode(r.NodeName, args...).CombinedOutput()
+		if err != nil {
+			for _, prev := range registryIPTablesChains[:i] {
+				rollbackArgs := slices.Concat([]string{"iptables", "-w", "-D", prev, "-d", r.IP, "-p", "tcp", "--dport", RegistryPort, "-j"}, target)
+				// Best-effort rollback of previously inserted rules; return the primary error.
+				_, _ = DockerCommandOnNode(r.NodeName, rollbackArgs...).CombinedOutput()
+			}
+
+			return fmt.Errorf("block registry on %s/%s: %w: %s", r.NodeName, chain, err, strings.TrimSpace(string(out)))
+		}
+	}
+
+	return nil
+}
+
+// Unblock deletes the iptables rules inserted by Block on the registry node.
+func (r *RegistryPod) Unblock(target ...string) error {
+	var errs []error
+	for _, chain := range registryIPTablesChains {
+		args := slices.Concat([]string{"iptables", "-w", "-D", chain, "-d", r.IP, "-p", "tcp", "--dport", RegistryPort, "-j"}, target)
+		out, err := DockerCommandOnNode(r.NodeName, args...).CombinedOutput()
+		if err != nil {
+			errs = append(errs, fmt.Errorf("unblock registry on %s/%s: %w: %s", r.NodeName, chain, err, strings.TrimSpace(string(out))))
+		}
+	}
+
+	return errors.Join(errs...)
 }
