@@ -17,6 +17,7 @@
 package e2e
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"time"
@@ -40,6 +41,26 @@ var _ = Describe("Manifest Tag Cache", func() {
 				fmt.Println(string(out))
 				Expect(err).NotTo(HaveOccurred())
 			})
+
+			taskMetadatas := []util.TaskMetadata{
+				{
+					ID:     "e26acdf46d241e99f7813cf5479a60ff4701078890e790cae2bda628069d2b17",
+					Sha256: "e26acdf46d241e99f7813cf5479a60ff4701078890e790cae2bda628069d2b17",
+				},
+			}
+
+			seedClientPods := make([]*util.PodExec, 3)
+			for i := range 3 {
+				seedClientPods[i], err = util.SeedClientExec(i)
+				Expect(err).NotTo(HaveOccurred())
+			}
+
+			// Wait for the seed peers to finish caching the tasks before blocking the registry.
+			for _, taskMetadata := range taskMetadatas {
+				Eventually(func() (string, error) {
+					return util.CalculateSha256ByTaskID(seedClientPods, taskMetadata.ID)
+				}, 60*time.Second, time.Second).Should(Equal(taskMetadata.Sha256))
+			}
 
 			pod, err := util.GetRegistryPod()
 			Expect(err).NotTo(HaveOccurred())
@@ -66,13 +87,6 @@ var _ = Describe("Manifest Tag Cache", func() {
 				Expect(err).NotTo(HaveOccurred())
 			})
 
-			taskMetadatas := []util.TaskMetadata{
-				{
-					ID:     "e26acdf46d241e99f7813cf5479a60ff4701078890e790cae2bda628069d2b17",
-					Sha256: "e26acdf46d241e99f7813cf5479a60ff4701078890e790cae2bda628069d2b17",
-				},
-			}
-
 			clientPod, err := util.ClientExec()
 			Expect(err).NotTo(HaveOccurred())
 
@@ -87,7 +101,7 @@ var _ = Describe("Manifest Tag Cache", func() {
 
 var _ = Describe("Registry Failover", func() {
 	Context("dragonflyoss/dragonfly/scheduler@sha256:8f2e4d12cbe314d28d2deeab6be5ac1368935be5f2f9a7b42f39373e35b09fc3 image", func() {
-		It("pull by the digest should be ok when the network to the registry drops packets", Label("containerd", "registry failover", "digest"), func() {
+		It("pull by the digest should be ok when the network to the registry drops packets", Label("containerd", "registry failover", "digest"), func(ctx SpecContext) {
 			image := fmt.Sprintf("%s/dragonflyoss/dragonfly/scheduler@sha256:8f2e4d12cbe314d28d2deeab6be5ac1368935be5f2f9a7b42f39373e35b09fc3", util.RegistryHost)
 
 			out, err := util.ControlPlaneCriCtlCommand("pull", image).CombinedOutput()
@@ -95,23 +109,6 @@ var _ = Describe("Registry Failover", func() {
 			Expect(err).NotTo(HaveOccurred())
 			DeferCleanup(func() {
 				out, err := util.ControlPlaneCriCtlCommand("rmi", image).CombinedOutput()
-				fmt.Println(string(out))
-				Expect(err).NotTo(HaveOccurred())
-			})
-
-			pod, err := util.GetRegistryPod()
-			Expect(err).NotTo(HaveOccurred())
-
-			Expect(pod.Block("DROP")).To(Succeed())
-			DeferCleanup(func() {
-				Expect(pod.Unblock("DROP")).To(Succeed())
-			})
-
-			out, err = util.CriCtlCommand("pull", image).CombinedOutput()
-			fmt.Println(string(out))
-			Expect(err).NotTo(HaveOccurred())
-			DeferCleanup(func() {
-				out, err := util.CriCtlCommand("rmi", image).CombinedOutput()
 				fmt.Println(string(out))
 				Expect(err).NotTo(HaveOccurred())
 			})
@@ -126,6 +123,39 @@ var _ = Describe("Registry Failover", func() {
 					Sha256: "14be5bdf3b074461538dfecfb95537b7920288fcb5f9197e61336a71d4fff938",
 				},
 			}
+
+			seedClientPods := make([]*util.PodExec, 3)
+			for i := range 3 {
+				seedClientPods[i], err = util.SeedClientExec(i)
+				Expect(err).NotTo(HaveOccurred())
+			}
+
+			// Wait for the seed peers to finish caching the tasks before blocking the registry.
+			for _, taskMetadata := range taskMetadatas {
+				Eventually(func() (string, error) {
+					return util.CalculateSha256ByTaskID(seedClientPods, taskMetadata.ID)
+				}, 60*time.Second, time.Second).Should(Equal(taskMetadata.Sha256))
+			}
+
+			pod, err := util.GetRegistryPod()
+			Expect(err).NotTo(HaveOccurred())
+
+			Expect(pod.Block("DROP")).To(Succeed())
+			DeferCleanup(func() {
+				Expect(pod.Unblock("DROP")).To(Succeed())
+			})
+
+			pullCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+			defer cancel()
+
+			out, err = util.CriCtlCommandContext(pullCtx, "pull", image).CombinedOutput()
+			fmt.Println(string(out))
+			Expect(err).NotTo(HaveOccurred())
+			DeferCleanup(func() {
+				out, err := util.CriCtlCommand("rmi", image).CombinedOutput()
+				fmt.Println(string(out))
+				Expect(err).NotTo(HaveOccurred())
+			})
 
 			clientPod, err := util.ClientExec()
 			Expect(err).NotTo(HaveOccurred())
