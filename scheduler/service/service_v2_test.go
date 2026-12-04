@@ -34,6 +34,8 @@ import (
 	"github.com/go-redis/redismock/v9"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zaptest/observer"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -783,6 +785,175 @@ func TestServiceV2_AnnouncePeer(t *testing.T) {
 
 			tc.mock(peer, peerManager, hostManager, stream, resource.EXPECT(), peerManager.EXPECT(), hostManager.EXPECT(), scheduling.EXPECT())
 			tc.expect(t, peer, svc.AnnouncePeer(stream))
+		})
+	}
+}
+
+func TestServiceV2_AnnouncePeer_RedactsSensitiveRequestHeaders(t *testing.T) {
+	assert := assert.New(t)
+
+	core, logs := observer.New(zap.InfoLevel)
+	originalLogger := logger.CoreLogger
+	logger.SetCoreLogger(zap.New(core).Sugar())
+	defer logger.SetCoreLogger(originalLogger)
+
+	ctl := gomock.NewController(t)
+	defer ctl.Finish()
+	scheduling := schedulingmocks.NewMockScheduling(ctl)
+	resource := standard.NewMockResource(ctl)
+	persistentResource := persistent.NewMockResource(ctl)
+	persistentCacheResource := persistentcache.NewMockResource(ctl)
+	dynconfig := configmocks.NewMockDynconfigInterface(ctl)
+	job := jobmocks.NewMockJob(ctl)
+	internalJobImage := internaljobmocks.NewMockImage(ctl)
+	peerManager := standard.NewMockPeerManager(ctl)
+	hostManager := standard.NewMockHostManager(ctl)
+	stream := schedulerv2mocks.NewMockScheduler_AnnouncePeerServer(ctl)
+
+	const (
+		authHeaderKey      = "Authorization"
+		cookieHeaderKey    = "Cookie"
+		userAgentHeaderKey = "User-Agent"
+		authHeaderValue    = "Basic dXNlcjpwYXNz"
+		cookieHeaderValue  = "session=secret-cookie"
+		userAgentValue     = "containerd/1.7"
+		blobURL            = "https://registry.example.com/v2/repo/blobs/sha256:abc"
+	)
+
+	download := &commonv2.Download{
+		Url: blobURL,
+		RequestHeader: map[string]string{
+			authHeaderKey:      authHeaderValue,
+			cookieHeaderKey:    cookieHeaderValue,
+			userAgentHeaderKey: userAgentValue,
+		},
+	}
+
+	gomock.InOrder(
+		stream.EXPECT().Context().Return(context.Background()).Times(1),
+		stream.EXPECT().Recv().Return(&schedulerv2.AnnouncePeerRequest{
+			HostId: mockHostID,
+			TaskId: mockTaskID,
+			PeerId: mockPeerID,
+			Request: &schedulerv2.AnnouncePeerRequest_RegisterPeerRequest{
+				RegisterPeerRequest: &schedulerv2.RegisterPeerRequest{Download: download},
+			},
+		}, nil).Times(1),
+		resource.EXPECT().HostManager().Return(hostManager).Times(1),
+		hostManager.EXPECT().Load(gomock.Eq(mockHostID)).Return(nil, false).Times(1),
+		resource.EXPECT().PeerManager().Return(peerManager).Times(1),
+		peerManager.EXPECT().Load(gomock.Eq(mockPeerID)).Return(nil, false).Times(1),
+		resource.EXPECT().PeerManager().Return(peerManager).Times(1),
+		peerManager.EXPECT().Load(gomock.Eq(mockPeerID)).Return(nil, false).Times(1),
+	)
+
+	svc := NewV2(&config.Config{Scheduler: mockSchedulerConfig}, resource, persistentResource, persistentCacheResource, nil, scheduling, job, internalJobImage, dynconfig)
+	err := svc.AnnouncePeer(stream)
+	assert.ErrorIs(err, status.Errorf(codes.NotFound, "peer %s not found", mockPeerID))
+
+	entries := logs.FilterLevelExact(zap.InfoLevel).All()
+	if assert.Len(entries, 1) {
+		msg := entries[0].Message
+		assert.Contains(msg, blobURL)
+		assert.Contains(msg, `"Authorization":"[REDACTED]"`)
+		assert.Contains(msg, `"Cookie":"[REDACTED]"`)
+		assert.Contains(msg, `"User-Agent":"containerd/1.7"`)
+		assert.NotContains(msg, authHeaderValue)
+		assert.NotContains(msg, cookieHeaderValue)
+	}
+
+	// Ensure the original request headers map is not mutated.
+	assert.Equal(authHeaderValue, download.RequestHeader[authHeaderKey])
+	assert.Equal(cookieHeaderValue, download.RequestHeader[cookieHeaderKey])
+	assert.Equal(userAgentValue, download.RequestHeader[userAgentHeaderKey])
+}
+
+func TestRedactRequestHeader(t *testing.T) {
+	const (
+		authHeaderKey      = "Authorization"
+		userAgentHeaderKey = "User-Agent"
+		userAgentValue     = "containerd/1.7"
+		rangeHeaderKey     = "Range"
+		rangeValue         = "bytes=0-1023"
+		acceptHeaderKey    = "Accept"
+		acceptValue        = "application/vnd.oci.image.layer.v1.tar+gzip"
+	)
+
+	tests := []struct {
+		name    string
+		headers map[string]string
+		expect  map[string]string
+	}{
+		{
+			name:    "nil headers",
+			headers: nil,
+			expect:  nil,
+		},
+		{
+			name:    "empty headers",
+			headers: map[string]string{},
+			expect:  map[string]string{},
+		},
+		{
+			name: "non-sensitive headers only",
+			headers: map[string]string{
+				userAgentHeaderKey: userAgentValue,
+				rangeHeaderKey:     rangeValue,
+			},
+			expect: map[string]string{
+				userAgentHeaderKey: userAgentValue,
+				rangeHeaderKey:     rangeValue,
+			},
+		},
+		{
+			name: "redacts authorization and keeps non-sensitive headers",
+			headers: map[string]string{
+				authHeaderKey:      "Basic dXNlcjpwYXNz",
+				userAgentHeaderKey: userAgentValue,
+			},
+			expect: map[string]string{
+				authHeaderKey:      redactedHeaderValue,
+				userAgentHeaderKey: userAgentValue,
+			},
+		},
+		{
+			name: "redacts sensitive headers case-insensitively",
+			headers: map[string]string{
+				"authorization":       "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9",
+				"PROXY-AUTHORIZATION": "Basic cHJveHk6c2VjcmV0",
+				"cookie":              "session=abc123",
+				"Set-Cookie":          "session=abc123; HttpOnly",
+				"www-authenticate":    "Bearer realm=\"https://auth.example.com\"",
+				"Proxy-Authenticate":  "Basic realm=\"proxy\"",
+				acceptHeaderKey:       acceptValue,
+			},
+			expect: map[string]string{
+				"authorization":       redactedHeaderValue,
+				"PROXY-AUTHORIZATION": redactedHeaderValue,
+				"cookie":              redactedHeaderValue,
+				"Set-Cookie":          redactedHeaderValue,
+				"www-authenticate":    redactedHeaderValue,
+				"Proxy-Authenticate":  redactedHeaderValue,
+				acceptHeaderKey:       acceptValue,
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert := assert.New(t)
+
+			var snapshot map[string]string
+			if tc.headers != nil {
+				snapshot = make(map[string]string, len(tc.headers))
+				for k, v := range tc.headers {
+					snapshot[k] = v
+				}
+			}
+
+			got := redactRequestHeader(tc.headers)
+			assert.Equal(tc.expect, got)
+			assert.Equal(snapshot, tc.headers)
 		})
 	}
 }

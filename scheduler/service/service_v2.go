@@ -71,6 +71,9 @@ const (
 
 	// maxDelayForRegisterPeer is the maximum delay for registering peer.
 	maxDelayForRegisterPeer = 1000 * time.Millisecond
+
+	// redactedHeaderValue is the placeholder value used when redacting sensitive headers in logs.
+	redactedHeaderValue = "[REDACTED]"
 )
 
 // V2 is the interface for v2 version of the service.
@@ -156,7 +159,7 @@ func (v *V2) AnnouncePeer(stream schedulerv2.Scheduler_AnnouncePeerServer) error
 		case *schedulerv2.AnnouncePeerRequest_RegisterPeerRequest:
 			registerPeerRequest := announcePeerRequest.RegisterPeerRequest
 			log.Infof("receive RegisterPeerRequest, url: %s, range: %#v, header: %#v, need back-to-source: %t",
-				registerPeerRequest.Download.GetUrl(), registerPeerRequest.Download.GetRange(), registerPeerRequest.Download.GetRequestHeader(), registerPeerRequest.Download.GetNeedBackToSource())
+				registerPeerRequest.Download.GetUrl(), registerPeerRequest.Download.GetRange(), redactRequestHeader(registerPeerRequest.Download.GetRequestHeader()), registerPeerRequest.Download.GetNeedBackToSource())
 
 			// Reclaim the resource of peer when the stream is closed.
 			defer func(peerID string) {
@@ -5439,4 +5442,41 @@ func (v *V2) AnnounceManifestTag(ctx context.Context, req *schedulerv2.AnnounceM
 	}
 
 	return nil
+}
+
+// redactRequestHeader returns a copy of headers with sensitive header values
+// replaced by redactedHeaderValue. If no sensitive headers are present, headers
+// is returned unchanged.
+func redactRequestHeader(headers map[string]string) map[string]string {
+	hasSensitive := false
+	for k := range headers {
+		if isSensitiveHeader(k) {
+			hasSensitive = true
+			break
+		}
+	}
+	if !hasSensitive {
+		return headers
+	}
+
+	redacted := make(map[string]string, len(headers))
+	for k, v := range headers {
+		if isSensitiveHeader(k) {
+			redacted[k] = redactedHeaderValue
+		} else {
+			redacted[k] = v
+		}
+	}
+	return redacted
+}
+
+// isSensitiveHeader reports whether the HTTP header name may carry credentials or tokens.
+func isSensitiveHeader(name string) bool {
+	name = strings.TrimSpace(name)
+	return strings.EqualFold(name, "Authorization") ||
+		strings.EqualFold(name, "Proxy-Authorization") ||
+		strings.EqualFold(name, "Cookie") ||
+		strings.EqualFold(name, "Set-Cookie") ||
+		strings.EqualFold(name, "WWW-Authenticate") ||
+		strings.EqualFold(name, "Proxy-Authenticate")
 }
