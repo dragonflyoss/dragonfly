@@ -13,7 +13,7 @@ COPY ./manager/console /build
 
 RUN yarn build
 
-FROM golang:1.25.5-alpine3.23@sha256:ac09a5f469f307e5da71e766b0bd59c9c49ea460a528cc3e6686513d64a6f1fb AS server-builder
+FROM golang:1.26.11-alpine3.23@sha256:23f198931d4bd83b4f5a613bd75656257ae8bf832dcbc2db80e1050b5219ca2a AS server-builder
 
 ARG GOPROXY
 ARG GOTAGS
