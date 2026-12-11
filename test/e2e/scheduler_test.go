@@ -153,6 +153,7 @@ var _ = Describe("Schedulers Restarting", func() {
 		ctx, cancel := context.WithTimeout(specCtx, 5*time.Minute)
 		defer cancel()
 		Expect(util.WaitForSchedulerReplacement(ctx, oldSchedulers)).To(Succeed())
+		Expect(util.WaitForSchedulerDiscovery(ctx, peerPods...)).To(Succeed())
 		Expect(util.WaitForSchedulerHosts(ctx, peerPods...)).To(Succeed())
 
 		// Readiness checks must not download this task: retrying dfget can

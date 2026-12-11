@@ -26,6 +26,7 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
@@ -39,6 +40,11 @@ const (
 	schedulerPollInterval   = time.Second
 	schedulerCommandTimeout = 15 * time.Second
 	schedulerRPCTimeout     = 5 * time.Second
+
+	// Span CoreDNS's 30s cache lifetime, the 5s client refresh, and the
+	// 15s host announcement interval configured by the E2E charts. A single
+	// complete DNS answer can still alternate with cached partial answers.
+	schedulerDiscoveryStableWindow = time.Minute
 )
 
 // schedulerPod contains only the Kubernetes fields needed by the restart test.
@@ -162,6 +168,108 @@ func WaitForSchedulerReplacement(ctx context.Context, before map[string]string) 
 			if !pod.ready() {
 				return fmt.Errorf("replacement scheduler pod %s is not Ready", pod.Metadata.Name)
 			}
+		}
+		return nil
+	})
+}
+
+// validateSchedulerDNS requires an address for every replacement scheduler and
+// rejects addresses left over from the rolling restart. getent can emit several
+// socket types for the same address and omit one family in a dual-stack pod.
+func validateSchedulerDNS(pods []schedulerPod, output string) error {
+	expected := make(map[string]string)
+	for _, pod := range pods {
+		addresses := []string{pod.Status.PodIP}
+		for _, address := range pod.Status.PodIPs {
+			addresses = append(addresses, address.IP)
+		}
+		for _, address := range addresses {
+			if ip := net.ParseIP(address); ip != nil {
+				expected[ip.String()] = pod.Metadata.Name
+			}
+		}
+	}
+	seenIPv4 := make(map[string]bool)
+	seenIPv6 := make(map[string]bool)
+	for _, line := range strings.Split(output, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		ip := net.ParseIP(fields[0])
+		if ip == nil {
+			return fmt.Errorf("invalid scheduler DNS address %q", fields[0])
+		}
+		name, ok := expected[ip.String()]
+		if !ok {
+			return fmt.Errorf("scheduler DNS still includes unexpected address %s", ip)
+		}
+		if ip.To4() != nil {
+			seenIPv4[name] = true
+		} else {
+			seenIPv6[name] = true
+		}
+	}
+	// Match client discovery: prefer IPv4 when any IPv4 answer exists, rather
+	// than accepting a mixed-family union that the client cannot route through.
+	seen := seenIPv6
+	if len(seenIPv4) > 0 {
+		seen = seenIPv4
+	}
+	for _, pod := range pods {
+		if !seen[pod.Metadata.Name] {
+			return fmt.Errorf("scheduler DNS is missing replacement pod %s", pod.Metadata.Name)
+		}
+	}
+	return nil
+}
+
+// WaitForSchedulerDiscovery waits for complete, stable DNS answers inside every
+// participating peer. Host registration alone can outlive a later partial DNS
+// refresh, causing the client and seed to select different scheduler owners.
+// This readiness check never looks up or downloads a task.
+func WaitForSchedulerDiscovery(ctx context.Context, peers ...*PodExec) error {
+	if len(peers) == 0 {
+		return fmt.Errorf("no client or seed-client pods supplied")
+	}
+	ctx, cancel := context.WithTimeout(ctx, schedulerWaitTimeout)
+	defer cancel()
+	pods, err := listSchedulerPods(ctx)
+	if err != nil {
+		return err
+	}
+	for _, peer := range peers {
+		if peer == nil || peer.namespace != DragonflyNamespace || peer.name == "" {
+			return fmt.Errorf("expected a client pod in %s", DragonflyNamespace)
+		}
+	}
+	host := SchedulerStatefulSetName + "." + DragonflyNamespace + ".svc.cluster.local"
+	var stableSince time.Time
+	return pollScheduler(ctx, "wait for stable scheduler discovery in every peer", func() error {
+		group, groupCtx := errgroup.WithContext(ctx)
+		for _, peer := range peers {
+			group.Go(func() error {
+				lookupCtx, lookupCancel := context.WithTimeout(groupCtx, schedulerCommandTimeout)
+				defer lookupCancel()
+				out, err := peer.CommandContext(lookupCtx, "getent", "ahosts", host).CombinedOutput()
+				if err != nil {
+					return fmt.Errorf("scheduler DNS from %s: %w: %s", peer.name, err, strings.TrimSpace(string(out)))
+				}
+				if err := validateSchedulerDNS(pods, string(out)); err != nil {
+					return fmt.Errorf("scheduler DNS from %s: %w", peer.name, err)
+				}
+				return nil
+			})
+		}
+		if err := group.Wait(); err != nil {
+			stableSince = time.Time{}
+			return err
+		}
+		if stableSince.IsZero() {
+			stableSince = time.Now()
+		}
+		if elapsed := time.Since(stableSince); elapsed < schedulerDiscoveryStableWindow {
+			return fmt.Errorf("scheduler DNS has been complete for %s, need %s", elapsed.Round(time.Second), schedulerDiscoveryStableWindow)
 		}
 		return nil
 	})

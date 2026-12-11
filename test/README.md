@@ -45,7 +45,10 @@ go test -v -race -timeout 30m ./test/e2e -run '^TestE2E$' \
 ```
 
 The test preloads a unique 32 MiB file on every seed, restarts every Scheduler,
-waits for host registration, and downloads the file once from a cold client.
+waits for complete Scheduler DNS answers to remain stable inside every peer
+across the DNS cache and client refresh intervals, confirms host registration,
+and downloads the file once from a cold client. A partial or stale DNS answer
+resets the readiness window; readiness never probes the target task.
 It verifies the file checksum, P2P download bytes, and zero additional source
 piece bytes on the client and every seed. Metadata probes and failed source
 requests are not counted by these byte counters. Peer restarts and counter
