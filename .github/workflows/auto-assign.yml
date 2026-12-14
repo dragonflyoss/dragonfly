@@ -11,4 +11,4 @@ jobs:
   add-assignee:
     runs-on: ubuntu-latest
     steps:
-      - uses: kentaro-m/auto-assign-action@f0f2d0c11ed2677e95f2408d27493b215ddd57b0
+      - uses: kentaro-m/auto-assign-action@6776ca45a3375542b40d20bb6f8eb80ee9624cf7
