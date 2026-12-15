@@ -93,6 +93,7 @@ func TestConfig_Load(t *testing.T) {
 			Name:          "foo",
 			LogDir:        "foo",
 			LogLevel:      "debug",
+			LogFormat:     "json",
 			LogMaxSize:    512,
 			LogMaxAge:     5,
 			LogMaxBackups: 3,
@@ -259,6 +260,17 @@ func TestConfig_Validate(t *testing.T) {
 			expect: func(t *testing.T, err error) {
 				assert := assert.New(t)
 				assert.Error(err)
+			},
+		},
+		{
+			name:   "server requires parameter logFormat to be console or json",
+			config: New(),
+			mock: func(cfg *Config) {
+				cfg.Server.LogFormat = "text"
+			},
+			expect: func(t *testing.T, err error) {
+				assert := assert.New(t)
+				assert.EqualError(err, "server requires parameter logFormat to be \"console\" or \"json\"")
 			},
 		},
 		{

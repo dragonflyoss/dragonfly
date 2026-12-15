@@ -36,9 +36,9 @@ type logInitMeta struct {
 	setLoggerFunc        func(log *zap.Logger)
 }
 
-func InitManager(logLevel string, console bool, dir string, rotateConfig LogRotateConfig) error {
+func InitManager(logLevel string, console bool, logFormat string, dir string, rotateConfig LogRotateConfig) error {
 	if console {
-		return createConsoleLogger(logLevel, ConsoleFormat)
+		return createConsoleLogger(logLevel, logFormat)
 	}
 
 	logDir := filepath.Join(dir, types.ManagerName)
