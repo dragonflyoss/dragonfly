@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
 
 	"d7y.io/dragonfly/v2/pkg/types"
 )
@@ -37,7 +38,7 @@ type logInitMeta struct {
 
 func InitManager(logLevel string, console bool, dir string, rotateConfig LogRotateConfig) error {
 	if console {
-		return createConsoleLogger(logLevel)
+		return createConsoleLogger(logLevel, ConsoleFormat)
 	}
 
 	logDir := filepath.Join(dir, types.ManagerName)
@@ -67,9 +68,9 @@ func InitManager(logLevel string, console bool, dir string, rotateConfig LogRota
 	return createFileLogger(logLevel, meta, logDir, rotateConfig)
 }
 
-func InitScheduler(logLevel string, console bool, dir string, rotateConfig LogRotateConfig) error {
+func InitScheduler(logLevel string, console bool, logFormat string, dir string, rotateConfig LogRotateConfig) error {
 	if console {
-		return createConsoleLogger(logLevel)
+		return createConsoleLogger(logLevel, logFormat)
 	}
 
 	logDir := filepath.Join(dir, types.SchedulerName)
@@ -95,9 +96,15 @@ func InitScheduler(logLevel string, console bool, dir string, rotateConfig LogRo
 	return createFileLogger(logLevel, meta, logDir, rotateConfig)
 }
 
-func createConsoleLogger(logLevel string) error {
+func createConsoleLogger(logLevel, logFormat string) error {
 	levels = nil
 	config := zap.NewDevelopmentConfig()
+	if logFormat == JSONFormat {
+		config.Encoding = "json"
+		config.EncoderConfig = zap.NewProductionEncoderConfig()
+		config.EncoderConfig.EncodeTime = zapcore.TimeEncoderOfLayout(encodeRFC3339TimeFormat)
+	}
+
 	config.Level = zap.NewAtomicLevelAt(zap.InfoLevel)
 	if logLevel != "" {
 		switch strings.ToLower(logLevel) {
