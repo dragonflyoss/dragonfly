@@ -244,6 +244,10 @@ func initJaegerTracer(ctx context.Context, tracingConfig base.TracingConfig) (fu
 			semconv.ServiceVersionKey.String(version.GitVersion))),
 	)
 
+	// OpenTelemetry reports errors, such as failed exports, through the standard log package by default.
+	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
+		logger.Errorf("opentelemetry error: %v", err)
+	}))
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
 	otel.SetTracerProvider(provider)
 	return func() {
