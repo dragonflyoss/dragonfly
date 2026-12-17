@@ -775,6 +775,64 @@ func TestHost_DeletePeer(t *testing.T) {
 	}
 }
 
+func TestHost_TaskPeers(t *testing.T) {
+	tests := []struct {
+		name   string
+		expect func(t *testing.T, host *Host, task *Task, other *Task)
+	}{
+		{
+			name: "index peers by task",
+			expect: func(t *testing.T, host *Host, task *Task, other *Task) {
+				assert := assert.New(t)
+				peer := NewPeer(idgen.PeerID(), task, host)
+				otherPeer := NewPeer(idgen.PeerID(), other, host)
+				host.StorePeer(peer)
+				host.StorePeer(otherPeer)
+				assert.Equal([]*Peer{peer}, host.TaskPeers(task.ID))
+				assert.Equal([]*Peer{otherPeer}, host.TaskPeers(other.ID))
+
+				host.DeletePeer(peer.ID)
+				assert.Empty(host.TaskPeers(task.ID))
+				assert.Equal(int32(1), host.PeerCount.Load())
+			},
+		},
+		{
+			name: "overwrite a peer with the same id",
+			expect: func(t *testing.T, host *Host, task *Task, other *Task) {
+				assert := assert.New(t)
+				host.StorePeer(NewPeer(mockPeerID, task, host))
+				replacement := NewPeer(mockPeerID, other, host)
+				host.StorePeer(replacement)
+				assert.Empty(host.TaskPeers(task.ID))
+				assert.Equal([]*Peer{replacement}, host.TaskPeers(other.ID))
+				assert.Equal(int32(1), host.PeerCount.Load())
+
+				host.DeletePeer(mockPeerID)
+				assert.Empty(host.TaskPeers(other.ID))
+				assert.Equal(int32(0), host.PeerCount.Load())
+			},
+		},
+		{
+			name: "task without peers",
+			expect: func(t *testing.T, host *Host, task *Task, other *Task) {
+				assert := assert.New(t)
+				assert.Empty(host.TaskPeers(task.ID))
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			host := NewHost(
+				mockRawHost.ID, mockRawHost.IP, mockRawHost.Name, mockRawHost.Hostname,
+				mockRawHost.Port, mockRawHost.DownloadPort, mockRawHost.ProxyPort, mockRawHost.Type)
+			task := NewTask(mockTaskID, mockTaskURL, mockTaskTag, mockTaskApplication, commonv2.TaskType_STANDARD, mockTaskFilteredQueryParams, mockTaskHeader, mockTaskBackToSourceLimit, WithDigest(mockTaskDigest))
+			other := NewTask("other-task-id", mockTaskURL, mockTaskTag, mockTaskApplication, commonv2.TaskType_STANDARD, mockTaskFilteredQueryParams, mockTaskHeader, mockTaskBackToSourceLimit)
+			tc.expect(t, host, task, other)
+		})
+	}
+}
+
 func TestHost_LeavePeers(t *testing.T) {
 	tests := []struct {
 		name   string

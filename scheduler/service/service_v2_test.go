@@ -2575,7 +2575,7 @@ func TestServiceV2_DeleteTask(t *testing.T) {
 					mr.HostManager().Return(hostManager).Times(1),
 					mh.Load(gomock.Eq(mockHostID)).Return(host, true).Times(1),
 					mr.PeerManager().Return(peerManager).Times(1),
-					mp.Delete(gomock.Eq(peer.ID)).Return().Times(1),
+					mp.DeleteIfCurrent(gomock.Eq(peer)).Return().Times(1),
 				)
 			},
 			expect: func(t *testing.T, err error) {
