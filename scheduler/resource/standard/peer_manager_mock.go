@@ -64,6 +64,18 @@ func (mr *MockPeerManagerMockRecorder) DeleteAllByHostID(arg0 any) *gomock.Call 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAllByHostID", reflect.TypeOf((*MockPeerManager)(nil).DeleteAllByHostID), arg0)
 }
 
+// DeleteIfCurrent mocks base method.
+func (m *MockPeerManager) DeleteIfCurrent(arg0 *Peer) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "DeleteIfCurrent", arg0)
+}
+
+// DeleteIfCurrent indicates an expected call of DeleteIfCurrent.
+func (mr *MockPeerManagerMockRecorder) DeleteIfCurrent(arg0 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteIfCurrent", reflect.TypeOf((*MockPeerManager)(nil).DeleteIfCurrent), arg0)
+}
+
 // Load mocks base method.
 func (m *MockPeerManager) Load(arg0 string) (*Peer, bool) {
 	m.ctrl.T.Helper()
