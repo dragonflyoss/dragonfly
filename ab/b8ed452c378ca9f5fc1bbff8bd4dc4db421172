@@ -1,0 +1,22 @@
+.github/workflows/perf-test.yml
+  h_9d70721610208a 1-338
+hack/perf/publish_results.py
+  h_9d70721610208a 1-459
+hack/perf/test_publish_results.py
+  h_9d70721610208a 1-161
+test/testdata/charts/config-perf.yaml
+  h_9d70721610208a 1-150
+test/testdata/kind/config-perf.yaml
+  h_9d70721610208a 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "abb8ed452c378ca9f5fc1bbff8bd4dc4db421172",
+  "prompts": {},
+  "humans": {
+    "h_9d70721610208a": {
+      "author": "CormickKneey <Cormick1080@gmail.com>"
+    }
+  }
+}
