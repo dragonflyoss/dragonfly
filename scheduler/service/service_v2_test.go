@@ -4642,6 +4642,31 @@ func TestServiceV2_handleResource(t *testing.T) {
 			},
 		},
 		{
+			name: "metadata only download without url keeps existing task metadata",
+			download: &commonv2.Download{
+				MetadataOnly: true,
+			},
+			run: func(t *testing.T, svc *V2, download *commonv2.Download, stream schedulerv2.Scheduler_AnnouncePeerServer, mockHost *standard.Host, mockTask *standard.Task, mockPeer *standard.Peer,
+				hostManager standard.HostManager, taskManager standard.TaskManager, peerManager standard.PeerManager, mr *standard.MockResourceMockRecorder, mh *standard.MockHostManagerMockRecorder,
+				mt *standard.MockTaskManagerMockRecorder, mp *standard.MockPeerManagerMockRecorder) {
+				gomock.InOrder(
+					mr.HostManager().Return(hostManager).Times(1),
+					mh.Load(gomock.Eq(mockHost.ID)).Return(mockHost, true).Times(1),
+					mr.TaskManager().Return(taskManager).Times(1),
+					mt.Load(gomock.Eq(mockTask.ID)).Return(mockTask, true).Times(1),
+					mr.PeerManager().Return(peerManager).Times(1),
+					mp.Load(gomock.Eq(mockPeer.ID)).Return(mockPeer, true).Times(1),
+				)
+
+				assert := assert.New(t)
+				_, task, _, err := svc.handleResource(context.Background(), stream, mockHost.ID, mockTask.ID, mockPeer.ID, download)
+				assert.NoError(err)
+				assert.Equal(mockTaskURL, task.URL)
+				assert.EqualValues(mockTaskFilteredQueryParams, task.FilteredQueryParams)
+				assert.EqualValues(mockTaskHeader, task.Header)
+			},
+		},
+		{
 			name: "task can not be loaded",
 			download: &commonv2.Download{
 				Url:                 "foo",
