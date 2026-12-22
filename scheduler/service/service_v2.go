@@ -2168,7 +2168,10 @@ func (v *V2) handleResource(_ context.Context, stream schedulerv2.Scheduler_Anno
 		task.ContentLength.Store(int64(download.GetActualContentLength()))
 		task.TotalPieceCount.Store(int32(download.GetActualPieceCount()))
 		task, _ = v.resource.TaskManager().LoadOrStore(task)
-	} else {
+	} else if download.GetUrl() != "" || !download.GetMetadataOnly() {
+		// A metadata-only registration without a URL (e.g. a peer re-announcing a
+		// task persisted across restarts) must not wipe the task metadata already
+		// known to the scheduler.
 		task.URL = download.GetUrl()
 		task.FilteredQueryParams = download.GetFilteredQueryParams()
 		task.Header = download.GetRequestHeader()
