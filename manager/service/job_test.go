@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/dragonflyoss/machinery/v1"
@@ -749,6 +750,50 @@ func TestContainsAllFeatures(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.expect(t, containsAllFeatures(tc.schedulerFeatures, tc.features))
+		})
+	}
+}
+
+type timedJobBackend struct {
+	backendsiface.Backend
+	finishAt time.Time
+}
+
+func (b *timedJobBackend) GroupTaskStates(string, int) ([]*machineryv1tasks.TaskState, error) {
+	state := machineryv1tasks.StateStarted
+	if !time.Now().Before(b.finishAt) {
+		state = machineryv1tasks.StateSuccess
+	}
+	return []*machineryv1tasks.TaskState{{TaskUUID: "task-1", State: state}}, nil
+}
+
+func TestService_pollingJobSchedule(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		jobType     string
+		finishAfter time.Duration
+		want        time.Duration
+	}{
+		{"fast preheat", internaljob.PreheatJob, 500 * time.Millisecond, time.Second},
+		{"slower preheat", internaljob.PreheatJob, 2 * time.Second, 30 * time.Second},
+		{"last scheduled poll", internaljob.PreheatJob, time.Minute, 90 * time.Second},
+		{"other job", internaljob.GetTaskJob, 500 * time.Millisecond, 30 * time.Second},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := mockService(t)
+			job := models.Job{TaskID: "group-1", Type: tc.jobType, State: machineryv1tasks.StatePending, Args: models.JSONMap{}}
+			assert.NoError(t, s.db.Create(&job).Error)
+
+			synctest.Test(t, func(t *testing.T) {
+				start := time.Now()
+				backend := &timedJobBackend{finishAt: start.Add(tc.finishAfter)}
+				s.job = &managerjob.Job{Job: mockInternalJob(backend)}
+				s.pollingJob(context.Background(), tc.jobType, job.ID, job.TaskID, 30*time.Second, 5*time.Minute, 3)
+				assert.Equal(t, tc.want, time.Since(start))
+			})
+
+			assert.NoError(t, s.db.First(&job, job.ID).Error)
+			assert.Equal(t, machineryv1tasks.StateSuccess, job.State)
 		})
 	}
 }
