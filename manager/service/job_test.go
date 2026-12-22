@@ -754,6 +754,19 @@ func TestContainsAllFeatures(t *testing.T) {
 	}
 }
 
+type timedJobBackend struct {
+	backendsiface.Backend
+	finishAt time.Time
+}
+
+func (b *timedJobBackend) GroupTaskStates(string, int) ([]*machineryv1tasks.TaskState, error) {
+	state := machineryv1tasks.StateStarted
+	if !time.Now().Before(b.finishAt) {
+		state = machineryv1tasks.StateSuccess
+	}
+	return []*machineryv1tasks.TaskState{{TaskUUID: "task-1", State: state}}, nil
+}
+
 func TestService_pollingJobSchedule(t *testing.T) {
 	for _, tc := range []struct {
 		name        string
@@ -768,20 +781,14 @@ func TestService_pollingJobSchedule(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s := mockService(t)
-			backend := eager.New()
-			s.job = &managerjob.Job{Job: mockInternalJob(backend)}
-			sig := &machineryv1tasks.Signature{UUID: "task-1", Name: tc.jobType, GroupUUID: "group-1"}
-			assert.NoError(t, backend.InitGroup(sig.GroupUUID, []string{sig.UUID}))
-			assert.NoError(t, backend.SetStateStarted(sig))
-			job := models.Job{TaskID: sig.GroupUUID, Type: tc.jobType, State: machineryv1tasks.StatePending, Args: models.JSONMap{}}
+			job := models.Job{TaskID: "group-1", Type: tc.jobType, State: machineryv1tasks.StatePending, Args: models.JSONMap{}}
 			assert.NoError(t, s.db.Create(&job).Error)
 
 			synctest.Test(t, func(t *testing.T) {
-				time.AfterFunc(tc.finishAfter, func() {
-					assert.NoError(t, backend.SetStateSuccess(sig, nil))
-				})
 				start := time.Now()
-				s.pollingJob(context.Background(), tc.jobType, job.ID, sig.GroupUUID, 30*time.Second, 5*time.Minute, 3)
+				backend := &timedJobBackend{finishAt: start.Add(tc.finishAfter)}
+				s.job = &managerjob.Job{Job: mockInternalJob(backend)}
+				s.pollingJob(context.Background(), tc.jobType, job.ID, job.TaskID, 30*time.Second, 5*time.Minute, 3)
 				assert.Equal(t, tc.want, time.Since(start))
 			})
 
