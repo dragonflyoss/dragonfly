@@ -782,9 +782,28 @@ func (s *service) pollingJob(ctx context.Context, name string, id uint, groupUUI
 		job models.Job
 		log = logger.WithGroupAndJobID(groupUUID, fmt.Sprint(id))
 	)
+
+	// Check for completed preheats after one second. Split the first wait
+	// so the remaining polls and the final timeout stay on schedule.
+	const earlyPoll = time.Second
+	delayType := retry.BackOffDelay
+	if name == internaljob.PreheatJob && delay > earlyPoll {
+		attempts++
+		delayType = func(n uint, err error, cfg retry.DelayContext) time.Duration {
+			switch n {
+			case 1:
+				return earlyPoll
+			case 2:
+				return delay - earlyPoll
+			default:
+				return retry.BackOffDelay(n-1, err, cfg)
+			}
+		}
+	}
+
 	if err := retry.New(
 		retry.Attempts(attempts),
-		retry.DelayType(retry.BackOffDelay),
+		retry.DelayType(delayType),
 		retry.Delay(delay),
 		retry.MaxDelay(maxDelay),
 		retry.Context(ctx),

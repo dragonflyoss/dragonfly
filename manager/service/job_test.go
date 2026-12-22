@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/dragonflyoss/machinery/v1"
@@ -749,6 +750,43 @@ func TestContainsAllFeatures(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.expect(t, containsAllFeatures(tc.schedulerFeatures, tc.features))
+		})
+	}
+}
+
+func TestService_pollingJobSchedule(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		jobType     string
+		finishAfter time.Duration
+		want        time.Duration
+	}{
+		{"fast preheat", internaljob.PreheatJob, 500 * time.Millisecond, time.Second},
+		{"slower preheat", internaljob.PreheatJob, 2 * time.Second, 30 * time.Second},
+		{"last scheduled poll", internaljob.PreheatJob, time.Minute, 90 * time.Second},
+		{"other job", internaljob.GetTaskJob, 500 * time.Millisecond, 30 * time.Second},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := mockService(t)
+			backend := eager.New()
+			s.job = &managerjob.Job{Job: mockInternalJob(backend)}
+			sig := &machineryv1tasks.Signature{UUID: "task-1", Name: tc.jobType, GroupUUID: "group-1"}
+			assert.NoError(t, backend.InitGroup(sig.GroupUUID, []string{sig.UUID}))
+			assert.NoError(t, backend.SetStateStarted(sig))
+			job := models.Job{TaskID: sig.GroupUUID, Type: tc.jobType, State: machineryv1tasks.StatePending, Args: models.JSONMap{}}
+			assert.NoError(t, s.db.Create(&job).Error)
+
+			synctest.Test(t, func(t *testing.T) {
+				time.AfterFunc(tc.finishAfter, func() {
+					assert.NoError(t, backend.SetStateSuccess(sig, nil))
+				})
+				start := time.Now()
+				s.pollingJob(context.Background(), tc.jobType, job.ID, sig.GroupUUID, 30*time.Second, 5*time.Minute, 3)
+				assert.Equal(t, tc.want, time.Since(start))
+			})
+
+			assert.NoError(t, s.db.First(&job, job.ID).Error)
+			assert.Equal(t, machineryv1tasks.StateSuccess, job.State)
 		})
 	}
 }
