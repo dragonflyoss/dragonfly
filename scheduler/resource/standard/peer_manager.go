@@ -50,6 +50,9 @@ type PeerManager interface {
 	// Delete deletes peer for a key.
 	Delete(string)
 
+	// DeleteIfCurrent skips a replacement registered under the same ID.
+	DeleteIfCurrent(*Peer)
+
 	// DeleteAllByHostID deletes all peers by host id.
 	DeleteAllByHostID(string)
 
@@ -129,10 +132,18 @@ func (p *peerManager) LoadOrStore(peer *Peer) (*Peer, bool) {
 
 // Delete deletes peer for a key.
 func (p *peerManager) Delete(key string) {
+	p.deletePeer(key, nil)
+}
+
+func (p *peerManager) DeleteIfCurrent(peer *Peer) {
+	p.deletePeer(peer.ID, peer)
+}
+
+func (p *peerManager) deletePeer(key string, expected *Peer) {
 	p.mu.LockKey(key)
 	defer p.mu.UnlockKey(key) // nolint: errcheck
 
-	if peer, loaded := p.Load(key); loaded {
+	if peer, loaded := p.Load(key); loaded && (expected == nil || peer == expected) {
 		p.Map.Delete(key)
 		peer.Task.DeletePeer(key)
 		peer.Host.DeletePeer(key)

@@ -538,19 +538,9 @@ func (v *V2) DeleteTask(_ctx context.Context, req *schedulerv2.DeleteTaskRequest
 		return status.Error(codes.NotFound, msg)
 	}
 
-	host.Peers.Range(func(key, value any) bool {
-		peer, ok := value.(*standard.Peer)
-		if !ok {
-			host.Log.Errorf("invalid peer %s %#v", key, value)
-			return true
-		}
-
-		if peer.Task.ID == req.GetTaskId() {
-			v.resource.PeerManager().Delete(peer.ID)
-		}
-
-		return true
-	})
+	for _, peer := range host.TaskPeers(req.GetTaskId()) {
+		v.resource.PeerManager().DeleteIfCurrent(peer)
+	}
 
 	return nil
 }

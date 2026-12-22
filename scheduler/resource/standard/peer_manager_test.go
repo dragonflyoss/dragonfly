@@ -298,6 +298,63 @@ func TestPeerManager_Delete(t *testing.T) {
 	}
 }
 
+func TestPeerManager_DeleteIfCurrent(t *testing.T) {
+	tests := []struct {
+		name   string
+		expect func(t *testing.T, peerManager PeerManager, mockPeer *Peer)
+	}{
+		{
+			name: "delete the current peer",
+			expect: func(t *testing.T, peerManager PeerManager, mockPeer *Peer) {
+				assert := assert.New(t)
+				peerManager.LoadOrStore(mockPeer)
+				peerManager.DeleteIfCurrent(mockPeer)
+				_, loaded := peerManager.Load(mockPeer.ID)
+				assert.False(loaded)
+				assert.Empty(mockPeer.Host.TaskPeers(mockPeer.Task.ID))
+				assert.Equal(int32(0), mockPeer.Host.PeerCount.Load())
+			},
+		},
+		{
+			name: "keep a replacement registered under the same id",
+			expect: func(t *testing.T, peerManager PeerManager, mockPeer *Peer) {
+				assert := assert.New(t)
+				peerManager.LoadOrStore(mockPeer)
+				peerManager.Delete(mockPeer.ID)
+				replacement := NewPeer(mockPeer.ID, mockPeer.Task, mockPeer.Host)
+				peerManager.LoadOrStore(replacement)
+
+				peerManager.DeleteIfCurrent(mockPeer)
+				peer, loaded := peerManager.Load(mockPeer.ID)
+				assert.True(loaded)
+				assert.Same(replacement, peer)
+				assert.Equal([]*Peer{replacement}, mockPeer.Host.TaskPeers(mockPeer.Task.ID))
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctl := gomock.NewController(t)
+			defer ctl.Finish()
+			gc := gc.NewMockGC(ctl)
+			gc.EXPECT().Add(gomock.Any()).Return(nil).Times(1)
+
+			mockHost := NewHost(
+				mockRawHost.ID, mockRawHost.IP, mockRawHost.Name, mockRawHost.Hostname,
+				mockRawHost.Port, mockRawHost.DownloadPort, mockRawHost.ProxyPort, mockRawHost.Type)
+			mockTask := NewTask(mockTaskID, mockTaskURL, mockTaskTag, mockTaskApplication, commonv2.TaskType_STANDARD, mockTaskFilteredQueryParams, mockTaskHeader, mockTaskBackToSourceLimit, WithDigest(mockTaskDigest))
+			mockPeer := NewPeer(mockPeerID, mockTask, mockHost)
+			peerManager, err := newPeerManager(mockPeerGCConfig, gc)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			tc.expect(t, peerManager, mockPeer)
+		})
+	}
+}
+
 func TestPeerManager_DeleteAllByHostID(t *testing.T) {
 	tests := []struct {
 		name   string

@@ -18,6 +18,8 @@ package standard
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -235,6 +237,10 @@ type Host struct {
 	// Peer sync map.
 	Peers *sync.Map
 
+	// Garbage collection can retire a task between lookup and peer registration.
+	peersMu     *sync.Mutex
+	peersByTask map[string]map[*Peer]struct{}
+
 	// PeerCount is peer count.
 	PeerCount *atomic.Int32
 
@@ -429,6 +435,8 @@ func NewHost(
 		UploadFailedCount:          new(atomic.Int64),
 		ConcurrentRegisterCount:    new(atomic.Int32),
 		Peers:                      &sync.Map{},
+		peersMu:                    new(sync.Mutex),
+		peersByTask:                make(map[string]map[*Peer]struct{}),
 		PeerCount:                  new(atomic.Int32),
 		CreatedAt:                  pkgatomic.NewTime(time.Now()),
 		UpdatedAt:                  pkgatomic.NewTime(time.Now()),
@@ -455,15 +463,45 @@ func (h *Host) LoadPeer(key string) (*Peer, bool) {
 
 // StorePeer set peer.
 func (h *Host) StorePeer(peer *Peer) {
-	h.Peers.Store(peer.ID, peer)
-	h.PeerCount.Add(1)
+	h.peersMu.Lock()
+	defer h.peersMu.Unlock()
+
+	if previous, loaded := h.Peers.Swap(peer.ID, peer); loaded {
+		h.unindexPeer(previous.(*Peer))
+	} else {
+		h.PeerCount.Add(1)
+	}
+	id := peer.Task.ID
+	if h.peersByTask[id] == nil {
+		h.peersByTask[id] = make(map[*Peer]struct{})
+	}
+	h.peersByTask[id][peer] = struct{}{}
 }
 
 // DeletePeer deletes peer for a key.
 func (h *Host) DeletePeer(key string) {
-	if _, loaded := h.Peers.LoadAndDelete(key); loaded {
+	h.peersMu.Lock()
+	defer h.peersMu.Unlock()
+
+	if value, loaded := h.Peers.LoadAndDelete(key); loaded {
+		h.unindexPeer(value.(*Peer))
 		h.PeerCount.Add(-1)
 	}
+}
+
+func (h *Host) unindexPeer(peer *Peer) {
+	id := peer.Task.ID
+	delete(h.peersByTask[id], peer)
+	if len(h.peersByTask[id]) == 0 {
+		delete(h.peersByTask, id)
+	}
+}
+
+// TaskPeers releases the host lock before callers take peer mutation locks.
+func (h *Host) TaskPeers(id string) []*Peer {
+	h.peersMu.Lock()
+	defer h.peersMu.Unlock()
+	return slices.Collect(maps.Keys(h.peersByTask[id]))
 }
 
 // LeavePeers set peer state to PeerStateLeave.
