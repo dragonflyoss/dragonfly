@@ -18,6 +18,7 @@ package config
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"slices"
 	"strconv"
@@ -25,6 +26,7 @@ import (
 	"time"
 
 	"d7y.io/dragonfly/v2/cmd/dependency/base"
+	logger "d7y.io/dragonfly/v2/internal/dflog"
 	"d7y.io/dragonfly/v2/pkg/net/ip"
 	"d7y.io/dragonfly/v2/pkg/types"
 )
@@ -64,6 +66,10 @@ type ServerConfig struct {
 
 	// LogLevel is log level of server, supported values are "debug", "info", "warn", "error", "panic", "fatal".
 	LogLevel string `yaml:"logLevel" mapstructure:"logLevel"`
+
+	// LogFormat is the format of console logs, supported values are "console" and "json".
+	// Log files are always written in JSON.
+	LogFormat string `yaml:"logFormat" mapstructure:"logFormat"`
 
 	// Maximum size in megabytes of log files before rotation (default: 1024)
 	LogMaxSize int `yaml:"logMaxSize" mapstructure:"logMaxSize"`
@@ -430,6 +436,7 @@ func New() *Config {
 				Addr: DefaultRESTAddr,
 			},
 			LogLevel:      "info",
+			LogFormat:     logger.ConsoleFormat,
 			LogMaxSize:    DefaultLogRotateMaxSize,
 			LogMaxAge:     DefaultLogRotateMaxAge,
 			LogMaxBackups: DefaultLogRotateMaxBackups,
@@ -505,6 +512,10 @@ func New() *Config {
 func (cfg *Config) Validate() error {
 	if cfg.Server.Name == "" {
 		return errors.New("server requires parameter name")
+	}
+
+	if !slices.Contains([]string{logger.ConsoleFormat, logger.JSONFormat}, cfg.Server.LogFormat) {
+		return fmt.Errorf("server requires parameter logFormat to be %q or %q", logger.ConsoleFormat, logger.JSONFormat)
 	}
 
 	if cfg.Server.GRPC.AdvertiseIP == nil {
