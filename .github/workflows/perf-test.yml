@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       dfbench_ref:
-        description: 'Git ref of dragonflyoss/perf-tests for dfbench'
+        description: 'Override the pinned dragonflyoss/perf-tests ref (branch, tag or SHA) for dfbench and the file server, published as draft'
         required: false
-        default: 'main'
+        default: ''
         type: string
       publish:
         description: 'Publish results to Supabase (requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)'
@@ -19,7 +19,7 @@ on:
         default: true
         type: boolean
       draft:
-        description: 'Mark published rows as draft (published=false)'
+        description: 'Mark published rows as draft (published=false), always on for refs other than main and release-*'
         required: false
         default: false
         type: boolean
@@ -36,7 +36,10 @@ env:
   KIND_CONFIG_PATH: test/testdata/kind/config-perf.yaml
   DRAGONFLY_CHARTS_PATH: deploy/helm-charts/charts/dragonfly
   DRAGONFLY_PERF_CHARTS_CONFIG: test/testdata/charts/config-perf.yaml
-  FILE_SERVER_MANIFEST_URL: https://raw.githubusercontent.com/dragonflyoss/perf-tests/main/tools/file-server/file-server.yaml
+  # dragonflyoss/perf-tests commit to build dfbench and deploy the file server from.
+  PERF_TESTS_REF: 29f9202d26cc9ca4e7338f9254acec7ff2d29ce5
+  # dragonflyoss/file-server only publishes latest, pin it by digest.
+  FILE_SERVER_IMAGE: dragonflyoss/file-server@sha256:2ba1179ee4c2634284311cba657b3981482e2061109a8bc1e53597b70a1199d9
   RUNNER_LABEL: cncf-ubuntu-24-96-x86
   PERF_PEERS: '3'
   PERF_SEEDS: '1'
@@ -69,12 +72,57 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Install dfbench
+      - name: Resolve benchmark settings
         env:
-          DFBENCH_REF: ${{ inputs.dfbench_ref || 'main' }}
+          INPUT_DFBENCH_REF: ${{ inputs.dfbench_ref }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_DRAFT: ${{ inputs.draft }}
         run: |
-          go install "github.com/dragonflyoss/perf-tests/cmd/dfbench@${DFBENCH_REF}"
-          dfbench --help > /dev/null
+          DFBENCH_REF="${INPUT_DFBENCH_REF:-${PERF_TESTS_REF}}"
+          if [[ ! "${DFBENCH_REF}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+            echo "Invalid dfbench_ref: ${DFBENCH_REF}"
+            exit 1
+          fi
+
+          PUBLISH_ENABLED=true
+          DRAFT_ENABLED=false
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ "${INPUT_PUBLISH}" != "true" ]; then
+              PUBLISH_ENABLED=false
+            fi
+            if [ "${INPUT_DRAFT}" = "true" ]; then
+              DRAFT_ENABLED=true
+            fi
+          fi
+
+          # Only main and release-* with the pinned dfbench feed the official trends, other runs are drafts.
+          case "${GITHUB_REF}" in
+            refs/heads/main | refs/heads/release-*) ;;
+            *) DRAFT_ENABLED=true ;;
+          esac
+          if [ "${DFBENCH_REF}" != "${PERF_TESTS_REF}" ]; then
+            DRAFT_ENABLED=true
+          fi
+
+          {
+            echo "DFBENCH_REF=${DFBENCH_REF}"
+            echo "PUBLISH_ENABLED=${PUBLISH_ENABLED}"
+            echo "DRAFT_ENABLED=${DRAFT_ENABLED}"
+          } >> "${GITHUB_ENV}"
+          echo "dfbench_ref=${DFBENCH_REF} publish=${PUBLISH_ENABLED} draft=${DRAFT_ENABLED}"
+
+      - name: Install dfbench
+        run: |
+          git init -q /tmp/perf-tests
+          git -C /tmp/perf-tests fetch -q --depth=1 https://github.com/dragonflyoss/perf-tests.git "${DFBENCH_REF}"
+          git -C /tmp/perf-tests checkout -q FETCH_HEAD
+          echo "DFBENCH_COMMIT=$(git -C /tmp/perf-tests rev-parse HEAD)" >> "${GITHUB_ENV}"
+
+          (cd /tmp/perf-tests && go install ./cmd/dfbench)
+          if ! dfbench file-bench --help | grep -q -- '--report-json'; then
+            echo "dfbench at ${DFBENCH_REF} does not support --report-json"
+            exit 1
+          fi
           mkdir -p /tmp/artifact /tmp/perf-results/cases /tmp/perf-results/reports
 
       - name: Setup buildx
@@ -103,7 +151,8 @@ jobs:
           docker tag "dragonflyoss/client:${CLIENT_TAG}" dragonflyoss/client:latest
           docker pull "dragonflyoss/dfinit:${CLIENT_TAG}"
           docker tag "dragonflyoss/dfinit:${CLIENT_TAG}" dragonflyoss/dfinit:latest
-          docker pull dragonflyoss/file-server:latest
+          docker pull "${FILE_SERVER_IMAGE}"
+          docker tag "${FILE_SERVER_IMAGE}" dragonflyoss/file-server:latest
 
       - name: Build Scheduler Image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
@@ -159,7 +208,7 @@ jobs:
             -f "${{ env.DRAGONFLY_PERF_CHARTS_CONFIG }}" \
             dragonfly "${{ env.DRAGONFLY_CHARTS_PATH }}"
 
-          kubectl apply -n dragonfly-system -f "${{ env.FILE_SERVER_MANIFEST_URL }}"
+          kubectl apply -n dragonfly-system -f /tmp/perf-tests/tools/file-server/file-server.yaml
           kubectl rollout status statefulset/file-server -n dragonfly-system --timeout=10m
           kubectl get pods -n dragonfly-system -o wide
 
@@ -187,10 +236,11 @@ jobs:
             local safe_name="${idx}-${case_key//:/-}"
             local report_rel="reports/${safe_name}.txt"
             local report_abs="${RESULTS_DIR}/${report_rel}"
+            local report_json_rel="reports/${safe_name}.json"
 
             echo "=== Running ${case_key} ==="
             set +e
-            "$@" 2>&1 | tee "${report_abs}"
+            "$@" --report-json "${RESULTS_DIR}/${report_json_rel}" 2>&1 | tee "${report_abs}"
             local rc=${PIPESTATUS[0]}
             set -e
             if [ "${rc}" -ne 0 ]; then
@@ -198,9 +248,9 @@ jobs:
             fi
 
             python3 - "${RESULTS_DIR}/cases/${safe_name}.json" \
-              "${case_key}" "${suite}" "${target}" "${mode}" "${peers}" "${concurrency}" "${rc}" "${report_rel}" <<'PY'
+              "${case_key}" "${suite}" "${target}" "${mode}" "${peers}" "${concurrency}" "${rc}" "${report_rel}" "${report_json_rel}" <<'PY'
           import json, sys
-          out, case_key, suite, target, mode, peers, concurrency, rc, report_rel = sys.argv[1:]
+          out, case_key, suite, target, mode, peers, concurrency, rc, report_rel, report_json_rel = sys.argv[1:]
           doc = {
               "case_key": case_key,
               "suite": suite,
@@ -210,6 +260,7 @@ jobs:
               "concurrency": int(concurrency) if concurrency else None,
               "exit_code": int(rc),
               "report_file": report_rel,
+              "report_json_file": report_json_rel,
           }
           with open(out, "w", encoding="utf-8") as f:
               json.dump(doc, f, indent=2)
@@ -251,9 +302,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          DFBENCH_REF: ${{ inputs.dfbench_ref || 'main' }}
-          PUBLISH_ENABLED: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
-          DRAFT_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
         run: |
           RESULTS_DIR="/tmp/perf-results"
           if [ -z "$(ls -A "${RESULTS_DIR}/cases" 2>/dev/null)" ]; then
@@ -297,7 +345,9 @@ jobs:
               "started_at": os.environ["STARTED_AT"],
               "finished_at": os.environ["FINISHED_AT"],
               "metadata": {
-                  "dfbench_ref": os.environ.get("DFBENCH_REF", "main"),
+                  "dfbench_ref": os.environ.get("DFBENCH_REF", ""),
+                  "dfbench_commit": os.environ.get("DFBENCH_COMMIT", ""),
+                  "file_server_image": os.environ.get("FILE_SERVER_IMAGE", ""),
                   "kind_version": os.environ.get("KIND_VERSION", ""),
               },
           }

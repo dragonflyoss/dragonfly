@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse dfbench text reports from a CI perf run, emit JSON/Markdown summaries,
+"""Read the dfbench JSON reports of a CI perf run, emit JSON/Markdown summaries,
 and optionally upsert results into Supabase schema `dfperf`.
 
 Standard library only (Python 3.10+).
@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.request
@@ -20,17 +19,7 @@ from typing import Any
 
 DB_SCHEMA = "dfperf"
 
-UNIT_MULTIPLIERS: dict[str, int] = {
-    "B": 1,
-    "KB": 1000,
-    "MB": 1000**2,
-    "GB": 1000**3,
-    "TB": 1000**4,
-    "KIB": 1024,
-    "MIB": 1024**2,
-    "GIB": 1024**3,
-    "TIB": 1024**4,
-}
+LATENCY_KEYS = ("min", "avg", "med", "p90", "p95", "p99", "max")
 
 
 class PublishError(Exception):
@@ -41,59 +30,14 @@ def eprint(*args: Any) -> None:
     print(*args, file=sys.stderr)
 
 
-def parse_bytes(text: str) -> int | None:
-    m = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\b", text.strip(), re.IGNORECASE)
-    if not m:
-        return None
-    val = float(m.group(1))
-    unit = m.group(2).upper()
-    mult = UNIT_MULTIPLIERS.get(unit)
-    if mult is None:
-        return None
-    return int(round(val * mult))
-
-
-def parse_go_duration_sec(text: str) -> float | None:
-    """Parse durations formatted by util.FormatSeconds, e.g. '14.2s', '2m3s', '1h2m3s'."""
-    s = text.strip()
-    if not s:
-        return None
-    total = 0.0
-    pos = 0
-    for m in re.finditer(r"([0-9]+(?:\.[0-9]+)?)(ms|h|m|s)", s):
-        if m.start() != pos:
-            return None
-        val = float(m.group(1))
-        unit = m.group(2)
-        if unit == "h":
-            total += val * 3600.0
-        elif unit == "m":
-            total += val * 60.0
-        elif unit == "s":
-            total += val
-        elif unit == "ms":
-            total += val / 1000.0
-        pos = m.end()
-    return total if pos == len(s) and pos > 0 else None
-
-
-def parse_dfbench_report(raw: str) -> dict[str, Any]:
-    """Parse the standardized report printed by dfbench (file-bench, dfget-bench,
-    image-bench) or proxy-bench (k6)."""
-    parsed: dict[str, Any] = {
-        "status": None,
+def empty_metrics() -> dict[str, Any]:
+    metrics: dict[str, Any] = {
+        "passed": False,
         "elapsed_sec": None,
         "total_ops": 0,
         "succeeded_ops": 0,
         "failed_ops": 0,
         "failed_pct": 0.0,
-        "latency_min_ms": None,
-        "latency_avg_ms": None,
-        "latency_med_ms": None,
-        "latency_p90_ms": None,
-        "latency_p95_ms": None,
-        "latency_p99_ms": None,
-        "latency_max_ms": None,
         "traffic_total_bytes": None,
         "traffic_back_to_source_bytes": None,
         "traffic_remote_peer_bytes": None,
@@ -101,130 +45,71 @@ def parse_dfbench_report(raw: str) -> dict[str, Any]:
         "back_to_source_pct": None,
         "throughput_gbps": None,
     }
+    for key in LATENCY_KEYS:
+        metrics[f"latency_{key}_ms"] = None
+    return metrics
 
-    lines = raw.splitlines()
-    in_latency = False
 
-    for line in lines:
-        stripped = line.strip()
-        if not stripped:
-            in_latency = False
-            continue
+def parse_dfbench_json(doc: dict[str, Any]) -> dict[str, Any]:
+    """Map the report written by `dfbench file-bench|dfget-bench --report-json` to case columns.
 
-        # Run row: "... , 14.2s" or "... , 2m5s"
-        if stripped.startswith("Run "):
-            parts = stripped.rsplit(",", 1)
-            if len(parts) == 2:
-                parsed["elapsed_sec"] = parse_go_duration_sec(parts[1].strip())
-            continue
+    Metrics that were not measured are None rather than zero, so they do not drag down the trends:
+    the latency and throughput when no download succeeded, and the traffic when the metrics of
+    some peers could not be read.
+    """
+    metrics = empty_metrics()
+    total = int(doc.get("total") or 0)
+    succeeded = int(doc.get("succeeded") or 0)
+    failed = int(doc.get("failed") or 0)
+    elapsed = doc.get("elapsed_seconds")
+    elapsed = float(elapsed) if elapsed is not None else None
 
-        # Downloads / Pulls / Requests row
-        m_ops = re.match(
-            r"^(?:Downloads|Pulls)\s+([0-9,]+)\s+total,\s+([0-9,]+)\s+succeeded",
-            stripped,
+    metrics.update(
+        {
+            "passed": doc.get("passed") is True,
+            "elapsed_sec": round(elapsed, 3) if elapsed is not None else None,
+            "total_ops": total,
+            "succeeded_ops": succeeded,
+            "failed_ops": failed,
+            "failed_pct": round(failed * 100.0 / total, 2) if total else 0.0,
+        }
+    )
+
+    latency = doc.get("latency_ms")
+    if succeeded > 0 and isinstance(latency, dict):
+        for key in LATENCY_KEYS:
+            value = latency.get(key)
+            metrics[f"latency_{key}_ms"] = round(float(value), 3) if value is not None else None
+
+    traffic = doc.get("traffic_bytes")
+    sampled = int(doc.get("sampled") or 0)
+    members = int(doc.get("members") or 0)
+    if isinstance(traffic, dict) and members > 0 and sampled == members:
+        total_bytes = int(traffic.get("total") or 0)
+        back_to_source = int(traffic.get("back_to_source") or 0)
+        metrics.update(
+            {
+                "traffic_total_bytes": total_bytes,
+                "traffic_back_to_source_bytes": back_to_source,
+                "traffic_remote_peer_bytes": int(traffic.get("remote_peer") or 0),
+                "traffic_local_peer_bytes": int(traffic.get("local_peer") or 0),
+            }
         )
-        if m_ops:
-            parsed["total_ops"] = int(m_ops.group(1).replace(",", ""))
-            parsed["succeeded_ops"] = int(m_ops.group(2).replace(",", ""))
-            continue
+        if total_bytes > 0:
+            metrics["back_to_source_pct"] = round(back_to_source * 100.0 / total_bytes, 2)
+        if succeeded > 0 and elapsed:
+            metrics["throughput_gbps"] = round(total_bytes * 8.0 / 1e9 / elapsed, 4)
 
-        m_req = re.match(r"^Requests\s+([0-9,]+)\s+total", stripped)
-        if m_req:
-            parsed["total_ops"] = int(m_req.group(1).replace(",", ""))
-            continue
+    return metrics
 
-        # Failed row: "Failed 0 of 10 (0.00%)"
-        m_fail = re.match(
-            r"^Failed\s+([0-9,]+)\s+of\s+([0-9,]+)\s+\(([0-9.]+)%\)",
-            stripped,
-        )
-        if m_fail:
-            failed = int(m_fail.group(1).replace(",", ""))
-            total = int(m_fail.group(2).replace(",", ""))
-            parsed["failed_ops"] = failed
-            if parsed["total_ops"] == 0:
-                parsed["total_ops"] = total
-            if parsed["succeeded_ops"] == 0 and total >= failed:
-                parsed["succeeded_ops"] = total - failed
-            parsed["failed_pct"] = float(m_fail.group(3))
-            continue
 
-        # Latency header
-        if stripped.startswith("Latency (ms)"):
-            in_latency = True
-            continue
-
-        if in_latency:
-            # Matches "download", "pull", or "request" row with 7 numeric columns:
-            # min, avg, med, p(90), p(95), p(99), max
-            m_lat = re.match(
-                r"^(download|pull|request)\s+"
-                r"([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)$",
-                stripped,
-            )
-            if m_lat:
-                # For proxy-bench ("request" + "download"), prefer "request" if already set?
-                # No, capture first matching primary row ("download" / "pull" / "request").
-                if parsed["latency_avg_ms"] is None:
-                    parsed["latency_min_ms"] = float(m_lat.group(2))
-                    parsed["latency_avg_ms"] = float(m_lat.group(3))
-                    parsed["latency_med_ms"] = float(m_lat.group(4))
-                    parsed["latency_p90_ms"] = float(m_lat.group(5))
-                    parsed["latency_p95_ms"] = float(m_lat.group(6))
-                    parsed["latency_p99_ms"] = float(m_lat.group(7))
-                    parsed["latency_max_ms"] = float(m_lat.group(8))
-            continue
-
-        # Traffic row:
-        # "Traffic 10.0 GiB total, 1.0 GiB back-to-source, 9.0 GiB remote peer, 0 B local peer"
-        if stripped.startswith("Traffic "):
-            m_t = re.search(r"([0-9.]+\s*[KMGT]?i?B)\s+total", stripped, re.IGNORECASE)
-            m_b = re.search(r"([0-9.]+\s*[KMGT]?i?B)\s+back-to-source", stripped, re.IGNORECASE)
-            m_r = re.search(r"([0-9.]+\s*[KMGT]?i?B)\s+remote peer", stripped, re.IGNORECASE)
-            m_l = re.search(r"([0-9.]+\s*[KMGT]?i?B)\s+local peer", stripped, re.IGNORECASE)
-            if m_t:
-                parsed["traffic_total_bytes"] = parse_bytes(m_t.group(1))
-            if m_b:
-                parsed["traffic_back_to_source_bytes"] = parse_bytes(m_b.group(1))
-            if m_r:
-                parsed["traffic_remote_peer_bytes"] = parse_bytes(m_r.group(1))
-            if m_l:
-                parsed["traffic_local_peer_bytes"] = parse_bytes(m_l.group(1))
-            continue
-
-        # Back to source row: "Back to source 10.00%"
-        m_bts = re.match(r"^Back to source\s+([0-9.]+)%", stripped)
-        if m_bts:
-            parsed["back_to_source_pct"] = float(m_bts.group(1))
-            continue
-
-        # Throughput row: "Throughput 10.40 Gbps downloaded by the dfdaemon"
-        # or proxy-bench: "Throughput 468.7 GiB received, 67.10 Gbps"
-        if stripped.startswith("Throughput "):
-            m_gbps = re.search(r"([0-9.]+)\s+Gbps", stripped)
-            if m_gbps:
-                parsed["throughput_gbps"] = float(m_gbps.group(1))
-            continue
-
-        # Result row: "Result PASSED, ..." or "Result FAILED, ..."
-        m_res = re.match(r"^Result\s+(PASSED|FAILED)\b", stripped)
-        if m_res:
-            parsed["status"] = "PASS" if m_res.group(1) == "PASSED" else "FAIL"
-            continue
-
-    # Derive aggregate throughput in Gbps when not explicitly printed (e.g. file-bench / image-bench).
-    if (
-        parsed["throughput_gbps"] is None
-        and parsed["traffic_total_bytes"]
-        and parsed["elapsed_sec"]
-        and parsed["elapsed_sec"] > 0
-    ):
-        parsed["throughput_gbps"] = round(
-            (parsed["traffic_total_bytes"] * 8.0) / 1e9 / parsed["elapsed_sec"],
-            4,
-        )
-
-    return parsed
+def read_case_file(results_dir: Path, rel: Any) -> Path | None:
+    if not rel:
+        return None
+    path = Path(rel)
+    if not path.is_absolute():
+        path = results_dir / path
+    return path if path.is_file() else None
 
 
 def normalize_ts(value: str) -> str:
@@ -252,22 +137,22 @@ def build_payload(results_dir: Path, published: bool) -> tuple[dict[str, Any], l
     case_rows: list[dict[str, Any]] = []
     for desc_path in sorted(cases_dir.glob("*.json")):
         desc = json.loads(desc_path.read_text(encoding="utf-8"))
-        report_file = desc.get("report_file")
-        raw_report = ""
-        if report_file:
-            rp = Path(report_file)
-            if not rp.is_absolute():
-                rp = results_dir / rp
-            if rp.is_file():
-                raw_report = rp.read_text(encoding="utf-8", errors="replace")
+        report_path = read_case_file(results_dir, desc.get("report_file"))
+        raw_report = report_path.read_text(encoding="utf-8", errors="replace") if report_path else ""
 
-        parsed = parse_dfbench_report(raw_report) if raw_report else parse_dfbench_report("")
         exit_code = int(desc.get("exit_code", 1))
-        status = parsed["status"]
-        if status is None:
-            status = "PASS" if exit_code == 0 else "FAIL"
-        elif exit_code != 0:
-            status = "FAIL"
+        json_path = read_case_file(results_dir, desc.get("report_json_file"))
+        parsed: dict[str, Any] | None = None
+        if json_path:
+            try:
+                parsed = parse_dfbench_json(json.loads(json_path.read_text(encoding="utf-8")))
+            except (ValueError, TypeError, AttributeError) as err:
+                eprint(f"publish_results: invalid dfbench JSON report {json_path}: {err}")
+        if parsed is None:
+            # dfbench writes no JSON report when it fails before the downloads finish.
+            eprint(f"publish_results: no usable dfbench JSON report for {desc['case_key']}, recording it as failed")
+            parsed = empty_metrics()
+        status = "PASS" if parsed["passed"] and exit_code == 0 else "FAIL"
 
         case_rows.append(
             {
@@ -397,7 +282,7 @@ def postgrest_upsert(url: str, key: str, table: str, payload: Any) -> None:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Parse dfbench outputs and publish to Supabase schema dfperf.")
+    p = argparse.ArgumentParser(description="Read dfbench JSON reports and publish to Supabase schema dfperf.")
     p.add_argument("results_dir", help="Directory containing meta.json and cases/*.json")
     p.add_argument("--out-json", default=None, help="Write combined run+cases JSON to this path")
     p.add_argument("--step-summary", default=None, help="Append Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
