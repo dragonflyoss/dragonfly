@@ -1,0 +1,388 @@
+name: Performance Test
+
+on:
+  push:
+    branches: [main, release-*]
+    paths-ignore: ['**.md', '**.png', '**.jpg', '**.svg', '**/docs/**']
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dfbench_ref:
+        description: 'Override the pinned dragonflyoss/perf-tests ref (branch, tag or SHA) for dfbench and the file server, published as draft'
+        required: false
+        default: ''
+        type: string
+      publish:
+        description: 'Publish results to Supabase (requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)'
+        required: false
+        default: true
+        type: boolean
+      draft:
+        description: 'Mark published rows as draft (published=false), always on for refs other than main and release-*'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-test-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  KIND_VERSION: v0.32.0
+  KIND_CONFIG_PATH: test/testdata/kind/config-perf.yaml
+  DRAGONFLY_CHARTS_PATH: deploy/helm-charts/charts/dragonfly
+  DRAGONFLY_PERF_CHARTS_CONFIG: test/testdata/charts/config-perf.yaml
+  # dragonflyoss/perf-tests commit to build dfbench and deploy the file server from.
+  PERF_TESTS_REF: 29f9202d26cc9ca4e7338f9254acec7ff2d29ce5
+  # dragonflyoss/file-server only publishes latest, pin it by digest.
+  FILE_SERVER_IMAGE: dragonflyoss/file-server@sha256:2ba1179ee4c2634284311cba657b3981482e2061109a8bc1e53597b70a1199d9
+  RUNNER_LABEL: cncf-ubuntu-24-96-x86
+  PERF_PEERS: '3'
+  PERF_SEEDS: '1'
+
+jobs:
+  perf_tests:
+    name: Kind Performance Benchmark
+    runs-on: cncf-ubuntu-24-96-x86
+    timeout-minutes: 90
+    steps:
+      - name: Free Disk Space (Ubuntu)
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+
+      - name: Resolve benchmark settings
+        env:
+          INPUT_DFBENCH_REF: ${{ inputs.dfbench_ref }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_DRAFT: ${{ inputs.draft }}
+        run: |
+          DFBENCH_REF="${INPUT_DFBENCH_REF:-${PERF_TESTS_REF}}"
+          if [[ ! "${DFBENCH_REF}" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+            echo "Invalid dfbench_ref: ${DFBENCH_REF}"
+            exit 1
+          fi
+
+          PUBLISH_ENABLED=true
+          DRAFT_ENABLED=false
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ "${INPUT_PUBLISH}" != "true" ]; then
+              PUBLISH_ENABLED=false
+            fi
+            if [ "${INPUT_DRAFT}" = "true" ]; then
+              DRAFT_ENABLED=true
+            fi
+          fi
+
+          # Only main and release-* with the pinned dfbench feed the official trends, other runs are drafts.
+          case "${GITHUB_REF}" in
+            refs/heads/main | refs/heads/release-*) ;;
+            *) DRAFT_ENABLED=true ;;
+          esac
+          if [ "${DFBENCH_REF}" != "${PERF_TESTS_REF}" ]; then
+            DRAFT_ENABLED=true
+          fi
+
+          {
+            echo "DFBENCH_REF=${DFBENCH_REF}"
+            echo "PUBLISH_ENABLED=${PUBLISH_ENABLED}"
+            echo "DRAFT_ENABLED=${DRAFT_ENABLED}"
+          } >> "${GITHUB_ENV}"
+          echo "dfbench_ref=${DFBENCH_REF} publish=${PUBLISH_ENABLED} draft=${DRAFT_ENABLED}"
+
+      - name: Install dfbench
+        run: |
+          git init -q /tmp/perf-tests
+          git -C /tmp/perf-tests fetch -q --depth=1 https://github.com/dragonflyoss/perf-tests.git "${DFBENCH_REF}"
+          git -C /tmp/perf-tests checkout -q FETCH_HEAD
+          echo "DFBENCH_COMMIT=$(git -C /tmp/perf-tests rev-parse HEAD)" >> "${GITHUB_ENV}"
+
+          (cd /tmp/perf-tests && go install ./cmd/dfbench)
+          if ! dfbench file-bench --help | grep -q -- '--report-json'; then
+            echo "dfbench at ${DFBENCH_REF} does not support --report-json"
+            exit 1
+          fi
+          mkdir -p /tmp/artifact /tmp/perf-results/cases /tmp/perf-results/reports
+
+      - name: Setup buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e
+        id: buildx
+        with:
+          install: true
+
+      - name: Cache Docker layers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-perf-buildx-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-perf-buildx-
+
+      - name: Pull Rust Client and File Server Images
+        run: |
+          DRAGONFLY_VERSION=$(git describe --tags --always)
+          echo "DRAGONFLY_VERSION=${DRAGONFLY_VERSION}" >> "$GITHUB_ENV"
+
+          CLIENT_TAG=$(git -C client describe --tags --always HEAD)
+          echo "CLIENT_TAG=${CLIENT_TAG}" >> "$GITHUB_ENV"
+
+          docker pull "dragonflyoss/client:${CLIENT_TAG}"
+          docker tag "dragonflyoss/client:${CLIENT_TAG}" dragonflyoss/client:latest
+          docker pull "dragonflyoss/dfinit:${CLIENT_TAG}"
+          docker tag "dragonflyoss/dfinit:${CLIENT_TAG}" dragonflyoss/dfinit:latest
+          docker pull "${FILE_SERVER_IMAGE}"
+          docker tag "${FILE_SERVER_IMAGE}" dragonflyoss/file-server:latest
+
+      - name: Build Scheduler Image
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
+        with:
+          context: .
+          file: build/images/scheduler/Dockerfile
+          push: false
+          load: true
+          tags: dragonflyoss/scheduler:latest
+          cache-from: type=local,src=/tmp/.buildx-cache
+          cache-to: type=local,dest=/tmp/.buildx-cache-new
+
+      - name: Build Manager Image
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
+        with:
+          context: .
+          file: build/images/manager/Dockerfile
+          push: false
+          load: true
+          tags: dragonflyoss/manager:latest
+          cache-from: type=local,src=/tmp/.buildx-cache
+          cache-to: type=local,dest=/tmp/.buildx-cache-new
+
+      - name: Setup Kind
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376
+        with:
+          version: ${{ env.KIND_VERSION }}
+          config: ${{ env.KIND_CONFIG_PATH }}
+          cluster_name: kind
+
+      - name: Kind load images
+        run: |
+          kind load docker-image dragonflyoss/manager:latest
+          kind load docker-image dragonflyoss/scheduler:latest
+          kind load docker-image dragonflyoss/client:latest
+          kind load docker-image dragonflyoss/dfinit:latest
+          kind load docker-image dragonflyoss/file-server:latest
+
+      - name: Generate Dragonfly PAT
+        run: |
+          DRAGONFLY_PAT=$(uuidgen | tr -d '\n' | base64 | tr '+/' '-_' | tr -d '=')
+          echo "DRAGONFLY_PAT=${DRAGONFLY_PAT}" >> "$GITHUB_ENV"
+
+      - name: Setup Helm
+        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+
+      - name: Setup Dragonfly and File Server
+        run: |
+          helm install --wait --timeout 15m --dependency-update \
+            --create-namespace --namespace dragonfly-system \
+            --set manager.extraEnvVars[0].name=DRAGONFLY_PAT \
+            --set manager.extraEnvVars[0].value="${{ env.DRAGONFLY_PAT }}" \
+            -f "${{ env.DRAGONFLY_PERF_CHARTS_CONFIG }}" \
+            dragonfly "${{ env.DRAGONFLY_CHARTS_PATH }}"
+
+          kubectl apply -n dragonfly-system -f /tmp/perf-tests/tools/file-server/file-server.yaml
+          kubectl rollout status statefulset/file-server -n dragonfly-system --timeout=10m
+          kubectl get pods -n dragonfly-system -o wide
+
+      - name: Run Performance Benchmarks
+        id: bench
+        run: |
+          set -uo pipefail
+          STARTED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          echo "STARTED_AT=${STARTED_AT}" >> "$GITHUB_ENV"
+
+          RESULTS_DIR="/tmp/perf-results"
+          OUTPUT_DIR="/var/lib/dragonfly/dfbench"
+          OVERALL_RC=0
+
+          run_case() {
+            local idx="$1"
+            local case_key="$2"
+            local suite="$3"
+            local target="$4"
+            local mode="$5"
+            local peers="$6"
+            local concurrency="$7"
+            shift 7
+
+            local safe_name="${idx}-${case_key//:/-}"
+            local report_rel="reports/${safe_name}.txt"
+            local report_abs="${RESULTS_DIR}/${report_rel}"
+            local report_json_rel="reports/${safe_name}.json"
+
+            echo "=== Running ${case_key} ==="
+            set +e
+            "$@" --report-json "${RESULTS_DIR}/${report_json_rel}" 2>&1 | tee "${report_abs}"
+            local rc=${PIPESTATUS[0]}
+            set -e
+            if [ "${rc}" -ne 0 ]; then
+              OVERALL_RC=1
+            fi
+
+            python3 - "${RESULTS_DIR}/cases/${safe_name}.json" \
+              "${case_key}" "${suite}" "${target}" "${mode}" "${peers}" "${concurrency}" "${rc}" "${report_rel}" "${report_json_rel}" <<'PY'
+          import json, sys
+          out, case_key, suite, target, mode, peers, concurrency, rc, report_rel, report_json_rel = sys.argv[1:]
+          doc = {
+              "case_key": case_key,
+              "suite": suite,
+              "target": target,
+              "mode": mode,
+              "peers": int(peers) if peers else None,
+              "concurrency": int(concurrency) if concurrency else None,
+              "exit_code": int(rc),
+              "report_file": report_rel,
+              "report_json_file": report_json_rel,
+          }
+          with open(out, "w", encoding="utf-8") as f:
+              json.dump(doc, f, indent=2)
+          PY
+          }
+
+          # 1. file-bench: concurrent P2P download across all worker peers
+          run_case "01" "file-bench:10m" "file-bench" "10m" "" "${PERF_PEERS}" "" \
+            dfbench file-bench --namespace dragonfly-system --file 10m --peers "${PERF_PEERS}" \
+            --output-dir "${OUTPUT_DIR}" --timeout 15m
+
+          dfbench file-bench cleanup --namespace dragonfly-system --timeout 10m
+
+          run_case "02" "file-bench:1g" "file-bench" "1g" "" "${PERF_PEERS}" "" \
+            dfbench file-bench --namespace dragonfly-system --file 1g --peers "${PERF_PEERS}" \
+            --output-dir "${OUTPUT_DIR}" --timeout 20m
+
+          dfbench file-bench cleanup --namespace dragonfly-system --timeout 10m
+
+          # 2. dfget-bench: concurrent dfget downloads on a single peer
+          run_case "03" "dfget-bench:10m:repeat" "dfget-bench" "10m" "repeat" "1" "10" \
+            dfbench dfget-bench --namespace dragonfly-system --file 10m --concurrency 10 --mode repeat \
+            --output-dir "${OUTPUT_DIR}" --timeout 15m
+
+          run_case "04" "dfget-bench:10m:random" "dfget-bench" "10m" "random" "1" "10" \
+            dfbench dfget-bench --namespace dragonfly-system --file 10m --concurrency 10 --mode random \
+            --output-dir "${OUTPUT_DIR}" --timeout 15m
+
+          run_case "05" "dfget-bench:1g:repeat" "dfget-bench" "1g" "repeat" "1" "5" \
+            dfbench dfget-bench --namespace dragonfly-system --file 1g --concurrency 5 --mode repeat \
+            --output-dir "${OUTPUT_DIR}" --timeout 20m
+
+          FINISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          echo "FINISHED_AT=${FINISHED_AT}" >> "$GITHUB_ENV"
+          echo "bench_rc=${OVERALL_RC}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Benchmark Results
+        if: always() && steps.bench.outcome != 'skipped'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          RESULTS_DIR="/tmp/perf-results"
+          if [ -z "$(ls -A "${RESULTS_DIR}/cases" 2>/dev/null)" ]; then
+            echo "No benchmark case results recorded; skipping publish."
+            exit 0
+          fi
+          STARTED_AT="${STARTED_AT:-$(date -u +"%Y-%m-%dT%H:%M:%SZ")}"
+          FINISHED_AT="${FINISHED_AT:-$(date -u +"%Y-%m-%dT%H:%M:%SZ")}"
+          export STARTED_AT FINISHED_AT
+          CPUS=$(nproc)
+          MEM_BYTES=$(awk '/MemTotal/ {print $2 * 1024}' /proc/meminfo)
+          ARCH=$(uname -m)
+          case "${ARCH}" in
+            x86_64) ARCH="amd64" ;;
+            aarch64) ARCH="arm64" ;;
+          esac
+
+          python3 - "${RESULTS_DIR}/meta.json" "${CPUS}" "${MEM_BYTES}" "${ARCH}" <<'PY'
+          import json, os, sys
+          out, cpus, mem_bytes, arch = sys.argv[1:]
+          run_id = f"gh-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          meta = {
+              "id": run_id,
+              "repo": os.environ["GITHUB_REPOSITORY"],
+              "ref_name": os.environ["GITHUB_REF_NAME"],
+              "git_sha": os.environ["GITHUB_SHA"],
+              "git_short_sha": os.environ["GITHUB_SHA"][:7],
+              "dragonfly_version": os.environ.get("DRAGONFLY_VERSION"),
+              "client_version": os.environ.get("CLIENT_TAG"),
+              "event_name": os.environ["GITHUB_EVENT_NAME"],
+              "workflow_run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "workflow_run_url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              "runner_label": os.environ["RUNNER_LABEL"],
+              "runner_os": "linux",
+              "runner_arch": arch,
+              "runner_cpus": int(cpus),
+              "runner_memory_bytes": int(mem_bytes),
+              "k8s_peers": int(os.environ["PERF_PEERS"]),
+              "k8s_seeds": int(os.environ["PERF_SEEDS"]),
+              "cluster_mode": "kind-with-manager",
+              "started_at": os.environ["STARTED_AT"],
+              "finished_at": os.environ["FINISHED_AT"],
+              "metadata": {
+                  "dfbench_ref": os.environ.get("DFBENCH_REF", ""),
+                  "dfbench_commit": os.environ.get("DFBENCH_COMMIT", ""),
+                  "file_server_image": os.environ.get("FILE_SERVER_IMAGE", ""),
+                  "kind_version": os.environ.get("KIND_VERSION", ""),
+              },
+          }
+          with open(out, "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+          PY
+
+          ARGS=("${RESULTS_DIR}" "--out-json" "${RESULTS_DIR}/summary.json" "--step-summary" "${GITHUB_STEP_SUMMARY}")
+          if [ "${PUBLISH_ENABLED}" != "true" ]; then
+            ARGS+=("--skip-remote")
+          fi
+          if [ "${DRAFT_ENABLED}" = "true" ]; then
+            ARGS+=("--draft")
+          fi
+
+          python3 hack/perf/publish_results.py "${ARGS[@]}"
+
+      - name: Move cache
+        if: always()
+        run: |
+          if [ -d /tmp/.buildx-cache-new ]; then
+            rm -rf /tmp/.buildx-cache
+            mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+          fi
+
+      - name: Upload Benchmark Results Artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: perf-test-results
+          path: |
+            /tmp/perf-results/**
+
+      - name: Check Benchmark Exit Status
+        if: steps.bench.outcome == 'success' && steps.bench.outputs.bench_rc != '0'
+        run: |
+          echo "One or more benchmark cases failed."
+          exit 1
