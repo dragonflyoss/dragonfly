@@ -1,0 +1,27 @@
+hack/perf/publish_results.py
+  s_db815d11b2c020::t_f03ede8d6bbca5 145,150-151,153
+  s_db815d11b2c020::t_e0dec1112579db 2,22,33-35,48-76,78-96,98-101,103-112,140-142,144,146-149,152,154-155,285
+.github/workflows/perf-test.yml
+  s_db815d11b2c020::t_b046c6719a59ac 12,14,22,39-42,75,77-114,116-125,154-155,211,239,243,251,253,263,348-350
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "4441838408608c4cecae3d48b9e3355f94dde1d4",
+  "prompts": {},
+  "sessions": {
+    "s_db815d11b2c020": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "bf45d684-f07f-439c-93bf-eceb32910192",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "CormickKneey <Cormick1080@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_b046c6719a59ac": 3,
+    "t_e0dec1112579db": 3,
+    "t_f03ede8d6bbca5": 3
+  }
+}
