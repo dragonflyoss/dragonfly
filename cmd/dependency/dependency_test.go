@@ -17,14 +17,20 @@
 package dependency
 
 import (
+	"errors"
 	"net"
 	"strings"
 	"testing"
 
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
+	"go.opentelemetry.io/otel"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 
 	"d7y.io/dragonfly/v2/cmd/dependency/base"
+	logger "d7y.io/dragonfly/v2/internal/dflog"
 	managerconfig "d7y.io/dragonfly/v2/manager/config"
 	"d7y.io/dragonfly/v2/pkg/dfnet"
 	"d7y.io/dragonfly/v2/pkg/types"
@@ -261,4 +267,19 @@ func TestInitDecoderConfig(t *testing.T) {
 			tc.expect(t, cfg, viper.Unmarshal(cfg, initDecoderConfig))
 		})
 	}
+}
+
+func TestHandleOtelError(t *testing.T) {
+	core, recorded := observer.New(zapcore.ErrorLevel)
+	previous := logger.CoreLogger
+	logger.CoreLogger = zap.New(core).Sugar()
+	t.Cleanup(func() { logger.CoreLogger = previous })
+
+	setOtelErrorHandler()
+	otel.GetErrorHandler().Handle(errors.New("traces export: context deadline exceeded"))
+
+	entries := recorded.All()
+	assert.Len(t, entries, 1, "the SDK error must reach the logger exactly once")
+	assert.Equal(t, zapcore.ErrorLevel, entries[0].Level, "the SDK error must be logged at error level")
+	assert.Equal(t, "opentelemetry: traces export: context deadline exceeded", entries[0].Message)
 }
