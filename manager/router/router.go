@@ -18,6 +18,7 @@ package router
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	casbin "github.com/casbin/casbin/v2"
@@ -40,12 +41,33 @@ import (
 	"d7y.io/dragonfly/v2/pkg/types"
 )
 
+// ginMode maps a server log level onto a gin mode. Only "debug" asks for gin's
+// own debug output; "info" and the quieter levels above it run gin in release
+// mode.
+func ginMode(logLevel string) string {
+	if logLevel == "debug" {
+		return gin.DebugMode
+	}
+
+	return gin.ReleaseMode
+}
+
 // Init initializes the gin engine with all the routes and middleware.
 func Init(cfg *config.Config, logDir string, service service.Service, database *database.Database, enforcer *casbin.Enforcer,
 	limiter ratelimiter.JobRateLimiter, assets static.ServeFileSystem) (*gin.Engine, error) {
-	// Set mode.
-	if cfg.Server.LogLevel == "info" {
-		gin.SetMode(gin.ReleaseMode)
+	// Set mode. Only the debug level runs gin in debug mode, so that asking for
+	// a quieter log level cannot switch on gin's own debug output and the route
+	// dump that comes with it.
+	gin.SetMode(ginMode(cfg.Server.LogLevel))
+
+	// Send gin's debug output through the logger rather than straight to
+	// stdout, so that it carries a level and matches the format of every other
+	// console line.
+	gin.DebugPrintFunc = func(format string, values ...any) {
+		logger.Debugf(strings.TrimSuffix(format, "\n"), values...)
+	}
+	gin.DebugPrintRouteFunc = func(httpMethod, absolutePath, handlerName string, numHandlers int) {
+		logger.Debugf("%-6s %-40s --> %s (%d handlers)", httpMethod, absolutePath, handlerName, numHandlers)
 	}
 
 	r := gin.New()
