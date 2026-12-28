@@ -2,11 +2,289 @@
 ## [Unreleased]
 
 ### Chore
-- update client and manager/console submodules
+- **deps:** bump d7y.io/api/v2 from 2.3.17 to 2.3.18 ([#5208](https://github.com/dragonflyoss/dragonfly/issues/5208))
+- **deps:** bump github/codeql-action/upload-sarif from 4.39.6 to 4.39.7 ([#5203](https://github.com/dragonflyoss/dragonfly/issues/5203))
+
+
+<a name="v2.5.5"></a>
+## [v2.5.5] - 2026-12-15
+### Chore
+- update client submodule reference ([#5190](https://github.com/dragonflyoss/dragonfly/issues/5190))
+- **deps:** bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.6 ([#5186](https://github.com/dragonflyoss/dragonfly/issues/5186))
+- **deps:** bump kentaro-m/auto-assign-action from f0f2d0c11ed2677e95f2408d27493b215ddd57b0 to 6776ca45a3375542b40d20bb6f8eb80ee9624cf7 ([#5184](https://github.com/dragonflyoss/dragonfly/issues/5184))
+- **deps:** bump github.com/klauspost/compress from 1.19.2 to 1.20.2 ([#5179](https://github.com/dragonflyoss/dragonfly/issues/5179))
+- **deps:** bump github/codeql-action/upload-sarif from 4.39.4 to 4.39.5 ([#5172](https://github.com/dragonflyoss/dragonfly/issues/5172))
+- **deps:** bump github.com/onsi/ginkgo/v2 from 2.34.0 to 2.35.0 ([#5174](https://github.com/dragonflyoss/dragonfly/issues/5174))
+- **deps:** bump sigstore/cosign-installer from 4.1.3 to 4.1.4 ([#5175](https://github.com/dragonflyoss/dragonfly/issues/5175))
+
+### Fix
+- apply redis TLS config in manager cache and job queue ([#4908](https://github.com/dragonflyoss/dragonfly/issues/4908))
+
+### Test
+- **e2e:** add the manifest tag cache and registry failover tests ([#5165](https://github.com/dragonflyoss/dragonfly/issues/5165))
+
+<a name="v2.5.5-rc.0"></a>
+## [v2.5.5-rc.0] - 2026-12-02
+### Chore
+- **ci:** bump grpc_health_probe to v0.4.63 ([#5136](https://github.com/dragonflyoss/dragonfly/issues/5136))
+- **deps:** bump actions/setup-go from 7.0.0 to 7.1.0 ([#5156](https://github.com/dragonflyoss/dragonfly/issues/5156))
+- **deps:** bump anchore/sbom-action from 0.24.3 to 0.24.4 ([#5159](https://github.com/dragonflyoss/dragonfly/issues/5159))
+- **deps:** bump github.com/go-sql-driver/mysql from 1.10.2 to 1.11.0 ([#5162](https://github.com/dragonflyoss/dragonfly/issues/5162))
+- **deps:** bump github/codeql-action/upload-sarif from 4.39.3 to 4.39.4 ([#5146](https://github.com/dragonflyoss/dragonfly/issues/5146))
+- **deps:** bump github.com/bits-and-blooms/bitset from 1.29.0 to 1.30.0 ([#5143](https://github.com/dragonflyoss/dragonfly/issues/5143))
+- **deps:** bump ossf/scorecard-action from 2.5.0 to 2.6.0 ([#5142](https://github.com/dragonflyoss/dragonfly/issues/5142))
+- **deps:** bump github.com/go-sql-driver/mysql from 1.10.1 to 1.10.2 ([#5137](https://github.com/dragonflyoss/dragonfly/issues/5137))
+- **deps:** bump github.com/bits-and-blooms/bitset from 1.24.6 to 1.29.0 ([#5124](https://github.com/dragonflyoss/dragonfly/issues/5124))
+- **deps:** bump sigstore/cosign-installer from 4.1.1 to 4.1.3 ([#5120](https://github.com/dragonflyoss/dragonfly/issues/5120))
+- **deps:** bump helm/kind-action from 1.15.1 to 1.15.2 ([#5118](https://github.com/dragonflyoss/dragonfly/issues/5118))
+
+### Feat
+- **scheduler:** find the task on the seed peer when the scheduler has no available peer ([#5154](https://github.com/dragonflyoss/dragonfly/issues/5154))
+- **scheduler:** add StatImageManifest and AnnounceImageManifest ([#5148](https://github.com/dragonflyoss/dragonfly/issues/5148))
+- **scheduler:** add ListPeers and paginate ListPeers and ListHosts ([#5126](https://github.com/dragonflyoss/dragonfly/issues/5126))
+
+<a name="v2.5.4"></a>
+## [v2.5.4] - 2026-11-12
+### Chore
+- **e2e:** bump compatibility images to v2.5.4-rc.2 and align preheat task IDs
+
+### Fix
+- **scheduler:** use LoadOrStore to avoid overwriting concurrent registrations ([#5115](https://github.com/dragonflyoss/dragonfly/issues/5115))
+
+<a name="v2.5.4-rc.2"></a>
+## [v2.5.4-rc.2] - 2026-11-12
+### Fix
+- **job:** refresh registry authorization per preheat request and default blob-digest task IDs ([#5114](https://github.com/dragonflyoss/dragonfly/issues/5114))
+
+<a name="v2.5.4-rc.1"></a>
+## [v2.5.4-rc.1] - 2026-11-12
+<a name="v2.5.4-rc.0"></a>
+## [v2.5.4-rc.0] - 2026-11-11
+### Chore
+- **deps:** bump docker/login-action from 4.7.0 to 4.8.0 ([#5103](https://github.com/dragonflyoss/dragonfly/issues/5103))
+- **deps:** bump github.com/onsi/ginkgo/v2 from 2.33.1 to 2.34.0 ([#5110](https://github.com/dragonflyoss/dragonfly/issues/5110))
+- **deps:** bump github.com/avast/retry-go/v5 from 5.0.0 to 5.1.1 ([#5111](https://github.com/dragonflyoss/dragonfly/issues/5111))
+- **deps:** bump github/codeql-action/upload-sarif from 4.39.1 to 4.39.3 ([#5106](https://github.com/dragonflyoss/dragonfly/issues/5106))
+- **deps:** bump d7y.io/hashring from v0.2.0 to v0.3.0 ([#5100](https://github.com/dragonflyoss/dragonfly/issues/5100))
+- **deps:** bump kentaro-m/auto-assign-action from c8e3c55d4a048066a8f4fca0070c2f2db65a20a5 to f0f2d0c11ed2677e95f2408d27493b215ddd57b0 ([#5096](https://github.com/dragonflyoss/dragonfly/issues/5096))
+- **e2e:** bump proxy download test file size to 100MiB ([#5099](https://github.com/dragonflyoss/dragonfly/issues/5099))
+
+### Fix
+- **e2e:** poll seed client task content instead of sleeping one second ([#5097](https://github.com/dragonflyoss/dragonfly/issues/5097))
+- **job:** encode Redis credentials using URL userinfo ([#5065](https://github.com/dragonflyoss/dragonfly/issues/5065))
+- **scheduler:** reclaim persistent hosts that can not be loaded and tolerate fields added in v2.5.0 ([#5049](https://github.com/dragonflyoss/dragonfly/issues/5049))
+
+<a name="v2.5.3"></a>
+## [v2.5.3] - 2026-10-27
+### Chore
+- **build:** bump Alpine base image to 3.23.7 and update client submodule ([#5090](https://github.com/dragonflyoss/dragonfly/issues/5090))
+- **deps:** bump github/codeql-action/upload-sarif from 4.38.3 to 4.39.1 ([#5088](https://github.com/dragonflyoss/dragonfly/issues/5088))
+- **deps:** bump github.com/onsi/ginkgo/v2 from 2.33.0 to 2.33.1 ([#5082](https://github.com/dragonflyoss/dragonfly/issues/5082))
+- **deps:** bump docker/login-action from 4.6.0 to 4.7.0 ([#5080](https://github.com/dragonflyoss/dragonfly/issues/5080))
+
+<a name="v2.5.3-rc.1"></a>
+## [v2.5.3-rc.1] - 2026-10-21
+### Chore
+- bump client submodule to latest commit ([#5061](https://github.com/dragonflyoss/dragonfly/issues/5061))
+- **client:** bump client submodule to fd4dde4 ([#5079](https://github.com/dragonflyoss/dragonfly/issues/5079))
+- **deps:** bump helm/kind-action from 1.15.0 to 1.15.1 ([#5058](https://github.com/dragonflyoss/dragonfly/issues/5058))
+- **deps:** bump actions/download-artifact from 7.0.0 to 8.0.2 ([#5078](https://github.com/dragonflyoss/dragonfly/issues/5078))
+- **deps:** bump goreleaser/goreleaser-action from 7.2.2 to 7.3.0 ([#5077](https://github.com/dragonflyoss/dragonfly/issues/5077))
+- **deps:** bump github/codeql-action/upload-sarif from 4.38.2 to 4.38.3 ([#5060](https://github.com/dragonflyoss/dragonfly/issues/5060))
+- **deps:** bump ossf/scorecard-action from 2.4.4 to 2.5.0 ([#5074](https://github.com/dragonflyoss/dragonfly/issues/5074))
+- **deps:** bump github.com/rabbitmq/amqp091-go from 1.13.0 to 1.14.0 ([#5047](https://github.com/dragonflyoss/dragonfly/issues/5047))
+- **deps:** bump github.com/looplab/fsm from 1.0.2 to 1.0.4 ([#5045](https://github.com/dragonflyoss/dragonfly/issues/5045))
+- **deps:** bump github.com/onsi/ginkgo/v2 from 2.28.2 to 2.33.0 ([#5042](https://github.com/dragonflyoss/dragonfly/issues/5042))
+- **deps:** bump github.com/go-echarts/statsview from 0.3.4 to 0.4.2 ([#5044](https://github.com/dragonflyoss/dragonfly/issues/5044))
+- **deps:** bump anchore/sbom-action from 0.24.2 to 0.24.3 ([#5046](https://github.com/dragonflyoss/dragonfly/issues/5046))
+- **deps:** bump github/codeql-action/upload-sarif from 4.37.9 to 4.38.2 ([#5034](https://github.com/dragonflyoss/dragonfly/issues/5034))
+- **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp from 1.41.0 to 1.46.0 ([#5031](https://github.com/dragonflyoss/dragonfly/issues/5031))
+- **deps:** bump github.com/go-sql-driver/mysql from 1.9.2 to 1.10.1 ([#5030](https://github.com/dragonflyoss/dragonfly/issues/5030))
+
+### Fix
+- **scheduler:** key seed peer hashring by name and check health concurrently ([#5068](https://github.com/dragonflyoss/dragonfly/issues/5068))
+
+<a name="v2.5.3-rc.0"></a>
+## [v2.5.3-rc.0] - 2026-09-22
+### Chore
+- **ci:** migrate to cncf-ubuntu runners ([#5003](https://github.com/dragonflyoss/dragonfly/issues/5003))
+- **deps:** bump docker/setup-qemu-action from 4.3.0 to 4.4.0 ([#5017](https://github.com/dragonflyoss/dragonfly/issues/5017))
+- **deps:** bump jlumbroso/free-disk-space from 1.3.1 to 2.0.0 ([#5020](https://github.com/dragonflyoss/dragonfly/issues/5020))
+- **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc from 1.41.0 to 1.46.0 ([#5021](https://github.com/dragonflyoss/dragonfly/issues/5021))
+- **deps:** bump codecov/codecov-action from 7.0.0 to 7.1.1 ([#5024](https://github.com/dragonflyoss/dragonfly/issues/5024))
+- **deps:** bump github.com/prometheus/client_golang from 1.23.2 to 1.24.1 ([#5023](https://github.com/dragonflyoss/dragonfly/issues/5023))
+- **deps:** bump kentaro-m/auto-assign-action from f27c8acd2431d855340e469af809c2452e58b7b8 to c8e3c55d4a048066a8f4fca0070c2f2db65a20a5 ([#5004](https://github.com/dragonflyoss/dragonfly/issues/5004))
+- **deps:** bump go.opentelemetry.io/otel/trace from 1.41.0 to 1.46.0 ([#5007](https://github.com/dragonflyoss/dragonfly/issues/5007))
+- **deps:** bump github.com/gin-contrib/gzip from 1.2.5 to 1.2.7 ([#5008](https://github.com/dragonflyoss/dragonfly/issues/5008))
+
+### Fix
+- **rpc:** exempt gRPC health checks from rate limiting ([#5016](https://github.com/dragonflyoss/dragonfly/issues/5016))
+
+<a name="v2.5.2"></a>
+## [v2.5.2] - 2026-09-11
+<a name="v2.5.2-rc.4"></a>
+## [v2.5.2-rc.4] - 2026-09-10
+### Chore
+- **client:** bump client submodule to d5bccb0 ([#4999](https://github.com/dragonflyoss/dragonfly/issues/4999))
+- **deps:** bump d7y.io/api/v2 to v2.3.8 and pin go directive to 1.25.0
+
+<a name="v2.5.2-rc.3"></a>
+## [v2.5.2-rc.3] - 2026-09-08
+### Chore
+- **deps:** bump d7y.io/api/v2 to v2.3.7 and pin go-github to v83 ([#4997](https://github.com/dragonflyoss/dragonfly/issues/4997))
+- **deps:** bump github.com/onsi/gomega from 1.42.0 to 1.43.0 ([#4988](https://github.com/dragonflyoss/dragonfly/issues/4988))
+- **deps:** bump kentaro-m/auto-assign-action from e4bac10e264c621dbfddcba9b25d1f9d79c3117a to f27c8acd2431d855340e469af809c2452e58b7b8 ([#4989](https://github.com/dragonflyoss/dragonfly/issues/4989))
+- **deps:** bump github.com/go-playground/validator/v10 from 10.30.3 to 10.30.4 ([#4991](https://github.com/dragonflyoss/dragonfly/issues/4991))
+- **deps:** bump docker/setup-qemu-action from 4.2.0 to 4.3.0 ([#4992](https://github.com/dragonflyoss/dragonfly/issues/4992))
+- **deps:** bump go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin from 0.70.0 to 0.71.0 ([#4994](https://github.com/dragonflyoss/dragonfly/issues/4994))
+- **deps:** bump helm/kind-action from 1.14.0 to 1.15.0 ([#4995](https://github.com/dragonflyoss/dragonfly/issues/4995))
+
+### Docs
+- move CNCF status badge to top and drop Go Report Card badge ([#4996](https://github.com/dragonflyoss/dragonfly/issues/4996))
+
+<a name="v2.5.2-rc.2"></a>
+## [v2.5.2-rc.2] - 2026-09-04
+### Chore
+- **deps:** bump github.com/rabbitmq/amqp091-go from 1.9.0 to 1.13.0 ([#4986](https://github.com/dragonflyoss/dragonfly/issues/4986))
+- **deps:** bump google.golang.org/grpc from 1.83.1 to 1.83.2 ([#4976](https://github.com/dragonflyoss/dragonfly/issues/4976))
+- **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc from 1.45.0 to 1.46.0 ([#4980](https://github.com/dragonflyoss/dragonfly/issues/4980))
+- **deps:** bump anchore/sbom-action from 0.23.1 to 0.24.2 ([#4982](https://github.com/dragonflyoss/dragonfly/issues/4982))
+- **deps:** bump github/codeql-action/upload-sarif from 4.37.8 to 4.37.9 ([#4983](https://github.com/dragonflyoss/dragonfly/issues/4983))
+
+### Feat
+- **preheat:** add EnableTaskIDBasedBlobDigest option to deduplicate OCI blob tasks across registries ([#4975](https://github.com/dragonflyoss/dragonfly/issues/4975))
+
+### Fix
+- **scheduler:** clear stale seed peer snapshots ([#4961](https://github.com/dragonflyoss/dragonfly/issues/4961))
+
+<a name="v2.5.2-rc.1"></a>
+## [v2.5.2-rc.1] - 2026-08-27
+### Feat
+- **configuration:** Allow environment variable overrides for config ([#4818](https://github.com/dragonflyoss/dragonfly/issues/4818))
+- **oci:** return manifest digest URLs from Resolve alongside blob URLs ([#4974](https://github.com/dragonflyoss/dragonfly/issues/4974))
+
+<a name="v2.5.2-rc.0"></a>
+## [v2.5.2-rc.0] - 2026-08-25
+### Chore
+- update client submodule ([#4937](https://github.com/dragonflyoss/dragonfly/issues/4937))
+- **deps:** bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.68.0 to 0.70.0 ([#4928](https://github.com/dragonflyoss/dragonfly/issues/4928))
+- **deps:** bump google.golang.org/api from 0.288.0 to 0.290.0 ([#4897](https://github.com/dragonflyoss/dragonfly/issues/4897))
+- **deps:** bump actions/cache from 5.0.5 to 6.1.0 ([#4933](https://github.com/dragonflyoss/dragonfly/issues/4933))
+- **deps:** bump github/codeql-action/upload-sarif from 4.37.7 to 4.37.8 ([#4971](https://github.com/dragonflyoss/dragonfly/issues/4971))
+- **deps:** bump go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin from 0.69.0 to 0.70.0 ([#4947](https://github.com/dragonflyoss/dragonfly/issues/4947))
+- **deps:** bump github.com/onsi/ginkgo/v2 from 2.32.0 to 2.32.1 ([#4946](https://github.com/dragonflyoss/dragonfly/issues/4946))
+- **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc from 1.43.0 to 1.45.0 ([#4948](https://github.com/dragonflyoss/dragonfly/issues/4948))
+- **deps:** bump d7y.io/api/v2 from 2.2.32 to 2.3.0 ([#4949](https://github.com/dragonflyoss/dragonfly/issues/4949))
+- **deps:** bump github/codeql-action/upload-sarif from 4.37.4 to 4.37.7 ([#4952](https://github.com/dragonflyoss/dragonfly/issues/4952))
+- **deps:** bump github.com/redis/go-redis/v9 from 9.21.0 to 9.22.0 ([#4927](https://github.com/dragonflyoss/dragonfly/issues/4927))
+- **deps:** bump docker/setup-buildx-action from 4.2.0 to 4.3.0 ([#4967](https://github.com/dragonflyoss/dragonfly/issues/4967))
+- **deps:** bump golang.org/x/crypto from 0.54.0 to 0.55.0 ([#4966](https://github.com/dragonflyoss/dragonfly/issues/4966))
+- **deps:** bump github.com/stretchr/testify from 1.11.1 to 1.12.1 ([#4964](https://github.com/dragonflyoss/dragonfly/issues/4964))
+- **deps:** bump github.com/docker/go-connections from 0.8.0 to 0.8.1 ([#4915](https://github.com/dragonflyoss/dragonfly/issues/4915))
+- **deps:** bump docker/login-action from 4.2.0 to 4.6.0 ([#4916](https://github.com/dragonflyoss/dragonfly/issues/4916))
+- **deps:** bump google.golang.org/api from 0.290.0 to 0.291.0 ([#4917](https://github.com/dragonflyoss/dragonfly/issues/4917))
+- **deps:** bump github/codeql-action/upload-sarif from 4.37.1 to 4.37.4 ([#4918](https://github.com/dragonflyoss/dragonfly/issues/4918))
+- **deps:** bump actions/stale from 10.4.0 to 11.0.0 ([#4921](https://github.com/dragonflyoss/dragonfly/issues/4921))
+- **deps:** bump github.com/docker/go-connections from 0.7.0 to 0.8.0 ([#4904](https://github.com/dragonflyoss/dragonfly/issues/4904))
+- **deps:** bump actions/checkout from 7.0.0 to 7.0.1 ([#4903](https://github.com/dragonflyoss/dragonfly/issues/4903))
+- **deps:** bump github.com/prometheus/client_golang from 1.24.0 to 1.24.1 ([#4902](https://github.com/dragonflyoss/dragonfly/issues/4902))
+- **deps:** bump ossf/scorecard-action from 2.4.3 to 2.4.4 ([#4899](https://github.com/dragonflyoss/dragonfly/issues/4899))
+- **deps:** bump google.golang.org/api from 0.291.0 to 0.293.0 ([#4963](https://github.com/dragonflyoss/dragonfly/issues/4963))
+
+### Ci
+- add lightweight mode and restructure e2e workflow configurations ([#4905](https://github.com/dragonflyoss/dragonfly/issues/4905))
+
+### Feat
+- **idgen:** add TaskIDV2ByBlobDigest and IsBlobURL ([#4939](https://github.com/dragonflyoss/dragonfly/issues/4939))
+- **manager:** support customizing root user password via environment… ([#4911](https://github.com/dragonflyoss/dragonfly/issues/4911))
+- **oci:** add ResolveImage for one-shot image manifest resolution ([#4941](https://github.com/dragonflyoss/dragonfly/issues/4941))
+- **scheduler:** support scope filtering in GetTask and StatImage ([#4962](https://github.com/dragonflyoss/dragonfly/issues/4962))
+
+### Fix
+- **manager:** grant the root role on every startup ([#4925](https://github.com/dragonflyoss/dragonfly/issues/4925))
+- **time:** avoid panic for nanosecond jitter delay ([#4956](https://github.com/dragonflyoss/dragonfly/issues/4956))
+- **time:** prevent overflow in ExponentialDelayWithJitter backoff ([#4852](https://github.com/dragonflyoss/dragonfly/issues/4852))
+
+### Perf
+- **scheduler:** honor stream context in schedule retry backoff ([#4943](https://github.com/dragonflyoss/dragonfly/issues/4943))
+- **scheduler:** log per-piece events at debug level ([#4942](https://github.com/dragonflyoss/dragonfly/issues/4942))
+
+### Refactor
+- extract OCI registry client from internal/job into pkg/oci ([#4940](https://github.com/dragonflyoss/dragonfly/issues/4940))
+- **idgen:** introduce unified TaskIDV2 helper and wire it throughout ([#4972](https://github.com/dragonflyoss/dragonfly/issues/4972))
+- **oci:** export DefaultHTTPClient for external use ([#4944](https://github.com/dragonflyoss/dragonfly/issues/4944))
+
+<a name="v2.5.1"></a>
+## [v2.5.1] - 2026-07-27
+### Chore
+- add Scarf analytics pixel to README ([#4840](https://github.com/dragonflyoss/dragonfly/issues/4840))
+- **client:** update client submodule to v1.4.2 ([#4894](https://github.com/dragonflyoss/dragonfly/issues/4894))
+- **client:** update client submodule to v1.4.1 ([#4892](https://github.com/dragonflyoss/dragonfly/issues/4892))
+- **deps:** bump docker/build-push-action from 7.2.0 to 7.3.0 ([#4873](https://github.com/dragonflyoss/dragonfly/issues/4873))
+- **deps:** bump docker/setup-qemu-action from 4.1.0 to 4.2.0 ([#4871](https://github.com/dragonflyoss/dragonfly/issues/4871))
+- **deps:** bump actions/setup-go from 6.5.0 to 7.0.0 ([#4887](https://github.com/dragonflyoss/dragonfly/issues/4887))
+- **deps:** bump github/codeql-action/upload-sarif from 4.36.3 to 4.37.1 ([#4884](https://github.com/dragonflyoss/dragonfly/issues/4884))
+- **deps:** bump golang.org/x/crypto from 0.53.0 to 0.54.0 ([#4883](https://github.com/dragonflyoss/dragonfly/issues/4883))
+- **deps:** bump mheap/github-action-required-labels from 5.5.1 to 5.6.0 ([#4882](https://github.com/dragonflyoss/dragonfly/issues/4882))
+- **deps:** bump golang.org/x/sys from 0.46.0 to 0.47.0 ([#4875](https://github.com/dragonflyoss/dragonfly/issues/4875))
+- **deps:** bump github.com/montanaflynn/stats from 0.9.0 to 0.10.0 ([#4876](https://github.com/dragonflyoss/dragonfly/issues/4876))
+- **deps:** bump github.com/containerd/containerd from 1.7.33 to 1.7.34 ([#4874](https://github.com/dragonflyoss/dragonfly/issues/4874))
+- **deps:** bump github.com/prometheus/client_golang from 1.23.2 to 1.24.0 ([#4889](https://github.com/dragonflyoss/dragonfly/issues/4889))
+- **deps:** bump google.golang.org/api from 0.279.0 to 0.288.0 ([#4872](https://github.com/dragonflyoss/dragonfly/issues/4872))
+- **deps:** bump github.com/bits-and-blooms/bitset from 1.24.5 to 1.24.6 ([#4888](https://github.com/dragonflyoss/dragonfly/issues/4888))
+- **deps:** bump golang.org/x/sync from 0.21.0 to 0.22.0 ([#4869](https://github.com/dragonflyoss/dragonfly/issues/4869))
+- **deps:** bump actions/stale from 10.3.0 to 10.4.0 ([#4868](https://github.com/dragonflyoss/dragonfly/issues/4868))
+- **deps:** upgrade go-github to v89 and update client initialization ([#4878](https://github.com/dragonflyoss/dragonfly/issues/4878))
+- **deps:** bump docker/setup-buildx-action from 4.1.0 to 4.2.0 ([#4858](https://github.com/dragonflyoss/dragonfly/issues/4858))
+- **deps:** bump kentaro-m/auto-assign-action from 2fdd10134f759704abd4f54e8e9bf19d10b52d01 to e4bac10e264c621dbfddcba9b25d1f9d79c3117a ([#4860](https://github.com/dragonflyoss/dragonfly/issues/4860))
+- **deps:** bump github/codeql-action/upload-sarif from 4.36.2 to 4.36.3 ([#4863](https://github.com/dragonflyoss/dragonfly/issues/4863))
+- **deps:** bump google.golang.org/grpc from 1.81.1 to 1.82.0 ([#4864](https://github.com/dragonflyoss/dragonfly/issues/4864))
+- **deps:** bump actions/setup-go from 6.4.0 to 6.5.0 ([#4844](https://github.com/dragonflyoss/dragonfly/issues/4844))
+- **deps:** bump azure/setup-helm from 5.0.0 to 5.0.1 ([#4847](https://github.com/dragonflyoss/dragonfly/issues/4847))
+- **deps:** bump golangci/golangci-lint-action from 9.2.1 to 9.3.0 ([#4849](https://github.com/dragonflyoss/dragonfly/issues/4849))
+- **deps:** bump github.com/onsi/ginkgo/v2 from 2.28.2 to 2.32.0 ([#4850](https://github.com/dragonflyoss/dragonfly/issues/4850))
+
+### Docs
+- **dag:** update Range method comment to remove outdated lock warning
+
+### Feat
+- **scheduler:** use sharded keymutex in peer manager
+- **scheduler:** handle HitLocalCache in peer register & upgrade v2.2.32 ([#4881](https://github.com/dragonflyoss/dragonfly/issues/4881))
+- **stats:** add Capacity field and IsFull method to Snapshot
+- **stats:** add RollingWindow and use it for peer piece cost tracking
+
+### Fix
+- **database:** reset scheduler_cluster postgres sequence after seeding default cluster ([#4857](https://github.com/dragonflyoss/dragonfly/issues/4857))
+- **manager:** format RBAC subject from integer user id ([#4877](https://github.com/dragonflyoss/dragonfly/issues/4877))
+- **manager:** make redis proxy Stop idempotent to prevent double-close panic ([#4866](https://github.com/dragonflyoss/dragonfly/issues/4866))
+- **net:** guard HeaderToMap against header keys with empty value slices ([#4855](https://github.com/dragonflyoss/dragonfly/issues/4855))
+- **scheduler:** fix DeletePeerOutEdges using wrong peer var for metrics
+- **scheduling:** use addedParents instead of candidateParents in responses
+- **stats:** fix variable shadowing in rolling window test
+
+### Perf
+- **dag:** add batch AddEdges/CanAddEdges to amortize cycle detection
+- **evaluator:** avoid duplicate score evaluation when sorting parents
+
+### Refactor
+- **dag:** replace sync.Map with RWMutex map, add Range method
+
+### Style
+- simplify multi-line comments to single lines
+- **stats:** prefix unused parameter with underscore in test
+
+<a name="v2.5.0"></a>
+## [v2.5.0] - 2026-06-25
+### Chore
+- update client and manager/console submodules ([#4838](https://github.com/dragonflyoss/dragonfly/issues/4838))
 
 ### Fix
 - **scheduler:** treat missing seed peers in refresh as warning instead of error ([#4836](https://github.com/dragonflyoss/dragonfly/issues/4836))
 
+<a name="v2.4.4"></a>
+## [v2.4.4] - 2026-06-24
+### Fix
+- **scheduler:** treat missing seed peers in refresh as warning instead of error ([#4836](https://github.com/dragonflyoss/dragonfly/issues/4836))
 
 <a name="v2.4.4-rc.4"></a>
 ## [v2.4.4-rc.4] - 2026-06-23
@@ -27,7 +305,6 @@
 
 ### Refactor
 - remove MustParseRange/ParseOneRange/ParseURLMetaRange helpers ([#4835](https://github.com/dragonflyoss/dragonfly/issues/4835))
-
 
 <a name="v2.4.4-rc.3"></a>
 ## [v2.4.4-rc.3] - 2026-06-09
@@ -80,7 +357,6 @@
 - **job:** fix data race on slice appends in preheatV2SingleSeedPeer ([#4774](https://github.com/dragonflyoss/dragonfly/issues/4774))
 - **preheat:** add objectStorage and hdfs params for manager preheat job ([#4764](https://github.com/dragonflyoss/dragonfly/issues/4764))
 
-
 <a name="v2.4.4-rc.2"></a>
 ## [v2.4.4-rc.2] - 2026-05-07
 ### Chore
@@ -113,12 +389,10 @@
 ### Fix
 - Upgrading grpc_health_probe to 0.4.48 to patch CVE-2025-68121 ([#4745](https://github.com/dragonflyoss/dragonfly/issues/4745))
 
-
 <a name="v2.4.4-rc.1"></a>
 ## [v2.4.4-rc.1] - 2026-04-13
 ### Fix
 - call ListTaskEntries only for directory URLs in PreheatFile/StaFile ([#4712](https://github.com/dragonflyoss/dragonfly/issues/4712))
-
 
 <a name="v2.4.4-rc.0"></a>
 ## [v2.4.4-rc.0] - 2026-04-10
@@ -133,7 +407,6 @@
 
 ### Refactor
 - **job:** rename `blobsURL` to `blobURL` for grammatical accuracy ([#4708](https://github.com/dragonflyoss/dragonfly/issues/4708))
-
 
 <a name="v2.4.4-beta.0"></a>
 ## [v2.4.4-beta.0] - 2026-03-31
@@ -167,7 +440,6 @@
 ### Fix
 - align Lua script args order for peer ttl and concurrent_piece_count ([#4674](https://github.com/dragonflyoss/dragonfly/issues/4674))
 
-
 <a name="v2.4.3"></a>
 ## [v2.4.3] - 2026-03-11
 ### Chore
@@ -182,7 +454,6 @@
 - **deps:** bump actions/stale from 9.1.0 to 10.2.0 ([#4650](https://github.com/dragonflyoss/dragonfly/issues/4650))
 - **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace from 1.40.0 to 1.42.0 ([#4651](https://github.com/dragonflyoss/dragonfly/issues/4651))
 - **deps:** bump docker/setup-qemu-action from 3.7.0 to 4.0.0 ([#4652](https://github.com/dragonflyoss/dragonfly/issues/4652))
-
 
 <a name="v2.4.2"></a>
 ## [v2.4.2] - 2026-03-09
@@ -238,7 +509,6 @@
 - **seedPeer:** remove Enable flag and simplify checks ([#4636](https://github.com/dragonflyoss/dragonfly/issues/4636))
 - **types:** change priorities from string to int32 ([#4612](https://github.com/dragonflyoss/dragonfly/issues/4612))
 
-
 <a name="v2.4.1"></a>
 ## [v2.4.1] - 2026-01-23
 ### Feat
@@ -246,7 +516,6 @@
 
 ### Fix
 - **security:** Dragonfly manager job API unauthenticated access  ([#4575](https://github.com/dragonflyoss/dragonfly/issues/4575))
-
 
 <a name="v2.4.1-rc.1"></a>
 ## [v2.4.1-rc.1] - 2026-01-22
@@ -256,7 +525,6 @@
 ### Fix
 - **security:** Dragonfly manager job API unauthenticated access
 
-
 <a name="v2.4.1-rc.0"></a>
 ## [v2.4.1-rc.0] - 2026-01-22
 ### Ci
@@ -265,10 +533,8 @@
 ### Feat
 - **router:** remove deprecated preheat API endpoints ([#4574](https://github.com/dragonflyoss/dragonfly/issues/4574))
 
-
 <a name="v2.4.1-beta.1"></a>
 ## [v2.4.1-beta.1] - 2026-01-20
-
 <a name="v2.4.1-beta.0"></a>
 ## [v2.4.1-beta.0] - 2026-01-20
 ### Chore
@@ -285,12 +551,10 @@
 ### Feat
 - **scheduler:** add Name field to Host struct ([#4570](https://github.com/dragonflyoss/dragonfly/issues/4570))
 
-
 <a name="v2.4.0"></a>
 ## [v2.4.0] - 2026-01-08
 ### Chore
 - **client:** bump client to v1.2.0 ([#4552](https://github.com/dragonflyoss/dragonfly/issues/4552))
-
 
 <a name="v2.3.5-rc.3"></a>
 ## [v2.3.5-rc.3] - 2026-01-06
@@ -315,12 +579,10 @@
 - improve error handling and optimize peer store operations ([#4539](https://github.com/dragonflyoss/dragonfly/issues/4539))
 - **job:** simplify IsFinished logic ([#4540](https://github.com/dragonflyoss/dragonfly/issues/4540))
 
-
 <a name="v2.3.5-rc.2"></a>
 ## [v2.3.5-rc.2] - 2025-12-26
 ### Fix
 - **peer:** update event transition for failed state ([#4529](https://github.com/dragonflyoss/dragonfly/issues/4529))
-
 
 <a name="v2.3.5-rc.1"></a>
 ## [v2.3.5-rc.1] - 2025-12-26
@@ -329,7 +591,6 @@
 
 ### Feat
 - **task:** add URL and object storage fields ([#4527](https://github.com/dragonflyoss/dragonfly/issues/4527))
-
 
 <a name="v2.3.5-rc.0"></a>
 ## [v2.3.5-rc.0] - 2025-12-24
@@ -341,7 +602,6 @@
 
 ### Feat
 - support persistent peer back-to-source and improve error handling ([#4523](https://github.com/dragonflyoss/dragonfly/issues/4523))
-
 
 <a name="v2.3.5-beta.1"></a>
 ## [v2.3.5-beta.1] - 2025-12-19
@@ -357,7 +617,6 @@
 ### Feat
 - **rpc:** add StatLocalTask method to V2 interface ([#4511](https://github.com/dragonflyoss/dragonfly/issues/4511))
 - **scheduler:** avoid double-stop panic ([#4510](https://github.com/dragonflyoss/dragonfly/issues/4510))
-
 
 <a name="v1.4.9-2"></a>
 ## [v1.4.9-2] - 2025-12-04
@@ -381,7 +640,6 @@
 - **peer:** remove redundant Unscoped call in DestroyPeer method ([#4462](https://github.com/dragonflyoss/dragonfly/issues/4462))
 - **scheduler:** add output_path option for preheatFile ([#4474](https://github.com/dragonflyoss/dragonfly/issues/4474))
 
-
 <a name="v2.3.5-beta.0"></a>
 ## [v2.3.5-beta.0] - 2025-11-19
 ### Chore
@@ -402,7 +660,6 @@
 ### Refactor
 - **job:** streamline peer selection and directory URL handling in preheat/stat ([#4457](https://github.com/dragonflyoss/dragonfly/issues/4457))
 
-
 <a name="v2.3.4"></a>
 ## [v2.3.4] - 2025-11-07
 ### Feat
@@ -410,7 +667,6 @@
 
 ### Fix
 - **evaluator:** update normal distribution threshold ([#4438](https://github.com/dragonflyoss/dragonfly/issues/4438))
-
 
 <a name="v2.3.4-rc.2"></a>
 ## [v2.3.4-rc.2] - 2025-11-05
@@ -421,7 +677,6 @@
 ### Perf
 - **scheduler:** reduce peer registration delays ([#4437](https://github.com/dragonflyoss/dragonfly/issues/4437))
 
-
 <a name="v2.3.4-rc.1"></a>
 ## [v2.3.4-rc.1] - 2025-11-03
 ### Chore
@@ -429,7 +684,6 @@
 
 ### Docs
 - **README:** update project status and descriptions ([#4426](https://github.com/dragonflyoss/dragonfly/issues/4426))
-
 
 <a name="v2.3.4-rc.0"></a>
 ## [v2.3.4-rc.0] - 2025-10-30
@@ -447,7 +701,6 @@
 - **peer:** remove piece management methods ([#4423](https://github.com/dragonflyoss/dragonfly/issues/4423))
 - **service:** update registration delay constants ([#4414](https://github.com/dragonflyoss/dragonfly/issues/4414))
 
-
 <a name="v2.3.4-beta.1"></a>
 ## [v2.3.4-beta.1] - 2025-10-29
 ### Chore
@@ -460,7 +713,6 @@
 
 ### Refactor
 - **rpcserver:** consolidate scheduler cache cleanup logic ([#4410](https://github.com/dragonflyoss/dragonfly/issues/4410))
-
 
 <a name="v2.3.4-beta.0"></a>
 ## [v2.3.4-beta.0] - 2025-10-21
@@ -498,12 +750,10 @@
 - **scheduler:** improve documentation and optimize memory allocations ([#4398](https://github.com/dragonflyoss/dragonfly/issues/4398))
 - **types:** remove strong and weak host types ([#4355](https://github.com/dragonflyoss/dragonfly/issues/4355))
 
-
 <a name="v2.3.3"></a>
 ## [v2.3.3] - 2025-09-28
 ### Chore
 - **client:** update subproject commit reference ([#4346](https://github.com/dragonflyoss/dragonfly/issues/4346))
-
 
 <a name="v2.3.3-rc.1"></a>
 ## [v2.3.3-rc.1] - 2025-09-26
@@ -517,32 +767,43 @@
 ### Refactor
 - **host_manager:** separate normal and seed host maps ([#4340](https://github.com/dragonflyoss/dragonfly/issues/4340))
 
-
 <a name="v2.3.3-rc.0"></a>
 ## [v2.3.3-rc.0] - 2025-09-23
+### Chore
+- **deploy:** update helm-charts subproject commit ([#4329](https://github.com/dragonflyoss/dragonfly/issues/4329))
+- **deps:** bump kentaro-m/auto-assign-action from 1a583dfb5dd75d0df34ecc781081e5a6a73d2dce to 0cb1582962699c32cfa6083ee508ba02035ff32d ([#4339](https://github.com/dragonflyoss/dragonfly/issues/4339))
+- **deps:** bump github/codeql-action from 3.30.1 to 3.30.3 ([#4317](https://github.com/dragonflyoss/dragonfly/issues/4317))
+- **deps:** bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.62.0 to 0.63.0 ([#4319](https://github.com/dragonflyoss/dragonfly/issues/4319))
+- **deps:** bump sigstore/cosign-installer from 3.9.2 to 3.10.0 ([#4323](https://github.com/dragonflyoss/dragonfly/issues/4323))
+
+### Docs
+- update community links in project documentation ([#4331](https://github.com/dragonflyoss/dragonfly/issues/4331))
+- fix maintainer links in MAINTAINERS.md and OWNERS.md ([#4330](https://github.com/dragonflyoss/dragonfly/issues/4330))
+- **README:** update project description and structure ([#4327](https://github.com/dragonflyoss/dragonfly/issues/4327))
+
+### Perf
+- **rpc:** increase default QPS and burst values ([#4332](https://github.com/dragonflyoss/dragonfly/issues/4332))
+
+<a name="v2.3.2"></a>
+## [v2.3.2] - 2025-09-10
 ### Build
 - **docker:** update base images to alpine 3.21 ([#4314](https://github.com/dragonflyoss/dragonfly/issues/4314))
 
 ### Chore
 - bump version to v2.3.1-rc.4 ([#4275](https://github.com/dragonflyoss/dragonfly/issues/4275))
 - bump client-rs to v1.0.1 ([#4174](https://github.com/dragonflyoss/dragonfly/issues/4174))
+- update submodule commits for client and console ([#4313](https://github.com/dragonflyoss/dragonfly/issues/4313))
 - bump console version to v0.3.0 ([#4196](https://github.com/dragonflyoss/dragonfly/issues/4196))
 - update SECURITY-INSIGHTS with contribution policy details 📜 ([#4198](https://github.com/dragonflyoss/dragonfly/issues/4198))
 - bump console to v0.3.1 ([#4232](https://github.com/dragonflyoss/dragonfly/issues/4232))
-- update submodule commits for client and console ([#4313](https://github.com/dragonflyoss/dragonfly/issues/4313))
 - **SECURITY-INSIGHTS.yml:** change the address of dragonfly repository ([#4199](https://github.com/dragonflyoss/dragonfly/issues/4199))
-- **deploy:** update helm-charts subproject commit ([#4329](https://github.com/dragonflyoss/dragonfly/issues/4329))
-- **deps:** bump github.com/aws/aws-sdk-go from 1.55.7 to 1.55.8 ([#4255](https://github.com/dragonflyoss/dragonfly/issues/4255))
-- **deps:** bump github/codeql-action from 3.29.3 to 3.29.4 ([#4237](https://github.com/dragonflyoss/dragonfly/issues/4237))
-- **deps:** bump codecov/codecov-action from 5.4.3 to 5.5.0 ([#4290](https://github.com/dragonflyoss/dragonfly/issues/4290))
+- **deps:** bump github.com/docker/go-connections from 0.5.0 to 0.6.0 ([#4272](https://github.com/dragonflyoss/dragonfly/issues/4272))
 - **deps:** bump goreleaser/goreleaser-action from 6.3.0 to 6.4.0 ([#4291](https://github.com/dragonflyoss/dragonfly/issues/4291))
-- **deps:** bump github.com/stretchr/testify from 1.10.0 to 1.11.0 ([#4284](https://github.com/dragonflyoss/dragonfly/issues/4284))
-- **deps:** bump google.golang.org/grpc from 1.74.2 to 1.75.0 ([#4285](https://github.com/dragonflyoss/dragonfly/issues/4285))
 - **deps:** bump kentaro-m/auto-assign-action from 9f6dbe84a80c6e7639d1b9698048b201052a2a94 to 1a583dfb5dd75d0df34ecc781081e5a6a73d2dce ([#4286](https://github.com/dragonflyoss/dragonfly/issues/4286))
 - **deps:** bump github.com/bits-and-blooms/bitset from 1.22.0 to 1.24.0 ([#4287](https://github.com/dragonflyoss/dragonfly/issues/4287))
-- **deps:** bump client-rs to v0.2.42 ([#4164](https://github.com/dragonflyoss/dragonfly/issues/4164))
+- **deps:** bump github.com/stretchr/testify from 1.10.0 to 1.11.0 ([#4284](https://github.com/dragonflyoss/dragonfly/issues/4284))
 - **deps:** bump github.com/redis/go-redis/v9 from 9.11.0 to 9.12.1 ([#4271](https://github.com/dragonflyoss/dragonfly/issues/4271))
-- **deps:** bump github.com/docker/go-connections from 0.5.0 to 0.6.0 ([#4272](https://github.com/dragonflyoss/dragonfly/issues/4272))
+- **deps:** bump google.golang.org/api from 0.244.0 to 0.248.0 ([#4303](https://github.com/dragonflyoss/dragonfly/issues/4303))
 - **deps:** bump golang.org/x/crypto from 0.40.0 to 0.41.0 ([#4265](https://github.com/dragonflyoss/dragonfly/issues/4265))
 - **deps:** bump actions/checkout from 4.2.2 to 5.0.0 ([#4261](https://github.com/dragonflyoss/dragonfly/issues/4261))
 - **deps:** bump actions/cache from 4.2.2 to 4.2.4 ([#4266](https://github.com/dragonflyoss/dragonfly/issues/4266))
@@ -552,14 +813,14 @@
 - **deps:** bump github.com/prometheus/client_golang from 1.20.5 to 1.23.0 ([#4268](https://github.com/dragonflyoss/dragonfly/issues/4268))
 - **deps:** bump client-rs to v1.0.9 ([#4256](https://github.com/dragonflyoss/dragonfly/issues/4256))
 - **deps:** bump github.com/swaggo/swag from 1.16.5 to 1.16.6 ([#4257](https://github.com/dragonflyoss/dragonfly/issues/4257))
-- **deps:** bump kentaro-m/auto-assign-action from 1a583dfb5dd75d0df34ecc781081e5a6a73d2dce to 0cb1582962699c32cfa6083ee508ba02035ff32d ([#4339](https://github.com/dragonflyoss/dragonfly/issues/4339))
+- **deps:** bump github.com/aws/aws-sdk-go from 1.55.7 to 1.55.8 ([#4255](https://github.com/dragonflyoss/dragonfly/issues/4255))
 - **deps:** bump docker/login-action from 3.4.0 to 3.5.0 ([#4249](https://github.com/dragonflyoss/dragonfly/issues/4249))
 - **deps:** bump google.golang.org/api from 0.229.0 to 0.244.0 ([#4251](https://github.com/dragonflyoss/dragonfly/issues/4251))
 - **deps:** bump github/codeql-action from 3.29.4 to 3.29.5 ([#4248](https://github.com/dragonflyoss/dragonfly/issues/4248))
 - **deps:** bump kentaro-m/auto-assign-action from 586b61c136c65d09c1775da39cc4a80e026834f4 to 9f6dbe84a80c6e7639d1b9698048b201052a2a94 ([#4236](https://github.com/dragonflyoss/dragonfly/issues/4236))
-- **deps:** bump go.uber.org/mock from 0.5.2 to 0.6.0 ([#4288](https://github.com/dragonflyoss/dragonfly/issues/4288))
+- **deps:** bump github/codeql-action from 3.29.3 to 3.29.4 ([#4237](https://github.com/dragonflyoss/dragonfly/issues/4237))
 - **deps:** bump github.com/onsi/gomega from 1.36.3 to 1.38.0 ([#4241](https://github.com/dragonflyoss/dragonfly/issues/4241))
-- **deps:** bump github/codeql-action from 3.29.8 to 3.30.1 ([#4311](https://github.com/dragonflyoss/dragonfly/issues/4311))
+- **deps:** bump google.golang.org/grpc from 1.74.2 to 1.75.0 ([#4285](https://github.com/dragonflyoss/dragonfly/issues/4285))
 - **deps:** bump sigstore/cosign-installer from 3.9.1 to 3.9.2 ([#4223](https://github.com/dragonflyoss/dragonfly/issues/4223))
 - **deps:** bump github/codeql-action from 3.29.2 to 3.29.3 ([#4224](https://github.com/dragonflyoss/dragonfly/issues/4224))
 - **deps:** bump kentaro-m/auto-assign-action from db77befe126df3163e8ee988af621569f7f2b82f to 586b61c136c65d09c1775da39cc4a80e026834f4 ([#4225](https://github.com/dragonflyoss/dragonfly/issues/4225))
@@ -567,15 +828,15 @@
 - **deps:** bump golang.org/x/crypto from 0.39.0 to 0.40.0 ([#4207](https://github.com/dragonflyoss/dragonfly/issues/4207))
 - **deps:** bump golang.org/x/sys from 0.33.0 to 0.34.0 ([#4206](https://github.com/dragonflyoss/dragonfly/issues/4206))
 - **deps:** bump github.com/gammazero/deque from 1.0.0 to 1.1.0 ([#4205](https://github.com/dragonflyoss/dragonfly/issues/4205))
-- **deps:** bump google.golang.org/api from 0.244.0 to 0.248.0 ([#4303](https://github.com/dragonflyoss/dragonfly/issues/4303))
-- **deps:** bump sigstore/cosign-installer from 3.9.2 to 3.10.0 ([#4323](https://github.com/dragonflyoss/dragonfly/issues/4323))
+- **deps:** bump codecov/codecov-action from 5.4.3 to 5.5.0 ([#4290](https://github.com/dragonflyoss/dragonfly/issues/4290))
+- **deps:** bump go.uber.org/mock from 0.5.2 to 0.6.0 ([#4288](https://github.com/dragonflyoss/dragonfly/issues/4288))
 - **deps:** bump aquasecurity/trivy-action from 0.31.0 to 0.32.0 ([#4188](https://github.com/dragonflyoss/dragonfly/issues/4188))
 - **deps:** bump kentaro-m/auto-assign-action from a558e3a7a389eae6d782d4f5ad0aaa5e36ec2e39 to db77befe126df3163e8ee988af621569f7f2b82f ([#4192](https://github.com/dragonflyoss/dragonfly/issues/4192))
 - **deps:** bump github.com/go-playground/validator/v10 from 10.26.0 to 10.27.0 ([#4191](https://github.com/dragonflyoss/dragonfly/issues/4191))
 - **deps:** bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.60.0 to 0.62.0 ([#4190](https://github.com/dragonflyoss/dragonfly/issues/4190))
 - **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc from 1.36.0 to 1.37.0 ([#4189](https://github.com/dragonflyoss/dragonfly/issues/4189))
-- **deps:** bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.62.0 to 0.63.0 ([#4319](https://github.com/dragonflyoss/dragonfly/issues/4319))
-- **deps:** bump github/codeql-action from 3.30.1 to 3.30.3 ([#4317](https://github.com/dragonflyoss/dragonfly/issues/4317))
+- **deps:** bump client-rs to v0.2.42 ([#4164](https://github.com/dragonflyoss/dragonfly/issues/4164))
+- **deps:** bump github/codeql-action from 3.29.8 to 3.30.1 ([#4311](https://github.com/dragonflyoss/dragonfly/issues/4311))
 - **deps:** bump client-rs to v1.0.0 and bump console to v0.2.8 ([#4172](https://github.com/dragonflyoss/dragonfly/issues/4172))
 - **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp from 1.36.0 to 1.37.0 ([#4167](https://github.com/dragonflyoss/dragonfly/issues/4167))
 - **deps:** bump github/codeql-action from 3.28.19 to 3.29.2 ([#4165](https://github.com/dragonflyoss/dragonfly/issues/4165))
@@ -584,15 +845,12 @@
 - **manager:** update subproject commit reference ([#4296](https://github.com/dragonflyoss/dragonfly/issues/4296))
 
 ### Docs
-- update community links in project documentation ([#4331](https://github.com/dragonflyoss/dragonfly/issues/4331))
-- fix maintainer links in MAINTAINERS.md and OWNERS.md ([#4330](https://github.com/dragonflyoss/dragonfly/issues/4330))
 - update DingTalk group link format in README ([#4300](https://github.com/dragonflyoss/dragonfly/issues/4300))
 - update MAINTAINERS.md and OWNERS.md to reference community maintainers list ([#4244](https://github.com/dragonflyoss/dragonfly/issues/4244))
 - fix discontinuous change log ([#4203](https://github.com/dragonflyoss/dragonfly/issues/4203))
 - update README with project health badges 📚 ([#4197](https://github.com/dragonflyoss/dragonfly/issues/4197))
 - add security insights and update community details 📚 ([#4193](https://github.com/dragonflyoss/dragonfly/issues/4193))
 - update README with community engagement details 📚 ([#4184](https://github.com/dragonflyoss/dragonfly/issues/4184))
-- **README:** update project description and structure ([#4327](https://github.com/dragonflyoss/dragonfly/issues/4327))
 
 ### Feat
 - add last heartbeat tracking for scheduler service ([#4213](https://github.com/dragonflyoss/dragonfly/issues/4213))
@@ -624,9 +882,6 @@
 - populate the User from UserID when get application and job ([#4178](https://github.com/dragonflyoss/dragonfly/issues/4178))
 - correct the task id of job gc ([#4163](https://github.com/dragonflyoss/dragonfly/issues/4163))
 
-### Perf
-- **rpc:** increase default QPS and burst values ([#4332](https://github.com/dragonflyoss/dragonfly/issues/4332))
-
 ### Refactor
 - remove unused seed peer related logic ([#4259](https://github.com/dragonflyoss/dragonfly/issues/4259))
 - refacts the seed peer selection logic from grpc resolver to… ([#4235](https://github.com/dragonflyoss/dragonfly/issues/4235))
@@ -635,7 +890,6 @@
 ### Test
 - **e2e:** update config to fix the slow resolution of seed peer address ([#4234](https://github.com/dragonflyoss/dragonfly/issues/4234))
 
-
 <a name="v2.2.5"></a>
 ## [v2.2.5] - 2025-09-10
 ### Build
@@ -643,17 +897,6 @@
 
 ### Chore
 - **client-rs:** bump client-rs to v0.2.37 and bump console to v0.2.6
-
-
-<a name="v2.3.2"></a>
-## [v2.3.2] - 2025-09-10
-### Build
-- **docker:** update base images to alpine 3.21 ([#4314](https://github.com/dragonflyoss/dragonfly/issues/4314))
-
-### Chore
-- **deps:** bump google.golang.org/api from 0.244.0 to 0.248.0 ([#4303](https://github.com/dragonflyoss/dragonfly/issues/4303))
-- **deps:** bump github/codeql-action from 3.29.8 to 3.30.1 ([#4311](https://github.com/dragonflyoss/dragonfly/issues/4311))
-
 
 <a name="v2.3.1"></a>
 ## [v2.3.1] - 2025-09-09
@@ -680,7 +923,6 @@
 ### Fix
 - use sha256 generate persistent cache task id ([#4295](https://github.com/dragonflyoss/dragonfly/issues/4295))
 
-
 <a name="v2.3.1-rc.4"></a>
 ## [v2.3.1-rc.4] - 2025-08-20
 ### Chore
@@ -703,7 +945,6 @@
 - refacts the seed peer selection logic from grpc resolver to… ([#4235](https://github.com/dragonflyoss/dragonfly/issues/4235))
 - **job:** use goroutine to unmarshal task result ([#4245](https://github.com/dragonflyoss/dragonfly/issues/4245))
 
-
 <a name="v2.3.1-rc.3"></a>
 ## [v2.3.1-rc.3] - 2025-08-06
 ### Chore
@@ -714,7 +955,6 @@
 - Update JSON tag for CachedLayers field in Peer struct to "cached_layers" ([#4258](https://github.com/dragonflyoss/dragonfly/issues/4258))
 - enhance preheat job concurrency control ([#4233](https://github.com/dragonflyoss/dragonfly/issues/4233))
 - enhance preheat job concurrency control ([#4233](https://github.com/dragonflyoss/dragonfly/issues/4233))
-
 
 <a name="v2.3.1-rc.2"></a>
 ## [v2.3.1-rc.2] - 2025-08-05
@@ -734,7 +974,6 @@
 - implement PreheatImage and StatImage for scheduler ([#4246](https://github.com/dragonflyoss/dragonfly/issues/4246))
 - Moved preheatImage struct and parseManifestURL from manager/job/types.go to internal/job/image.go for better encapsulation ([#4243](https://github.com/dragonflyoss/dragonfly/issues/4243))
 
-
 <a name="v2.3.1-rc.1"></a>
 ## [v2.3.1-rc.1] - 2025-07-25
 ### Chore
@@ -747,7 +986,6 @@
 
 ### Test
 - **e2e:** update config to fix the slow resolution of seed peer address ([#4234](https://github.com/dragonflyoss/dragonfly/issues/4234))
-
 
 <a name="v2.3.1-rc.0"></a>
 ## [v2.3.1-rc.0] - 2025-07-22
@@ -782,7 +1020,6 @@
 - add scheduler configuration support ([#4212](https://github.com/dragonflyoss/dragonfly/issues/4212))
 - **manager:** add scheduler cluster ID based listing ([#4222](https://github.com/dragonflyoss/dragonfly/issues/4222))
 
-
 <a name="v2.3.1-beta.0"></a>
 ## [v2.3.1-beta.0] - 2025-07-08
 ### Chore
@@ -803,7 +1040,6 @@
 - revert the remove of ip and port in mamager rpc server ([#4180](https://github.com/dragonflyoss/dragonfly/issues/4180))
 - populate the User from UserID when get application and job ([#4178](https://github.com/dragonflyoss/dragonfly/issues/4178))
 
-
 <a name="v2.3.0"></a>
 ## [v2.3.0] - 2025-07-01
 ### Chore
@@ -813,10 +1049,8 @@
 - **deps:** bump go.opentelemetry.io/otel/exporters/otlp/otlptrace from 1.36.0 to 1.37.0 ([#4169](https://github.com/dragonflyoss/dragonfly/issues/4169))
 - **deps:** bump github.com/redis/go-redis/v9 from 9.10.0 to 9.11.0 ([#4170](https://github.com/dragonflyoss/dragonfly/issues/4170))
 
-
 <a name="v2.2.4-rc.3"></a>
 ## [v2.2.4-rc.3] - 2025-06-30
-
 <a name="v2.2.4"></a>
 ## [v2.2.4] - 2025-06-30
 ### Chore
@@ -824,7 +1058,6 @@
 
 ### Fix
 - correct the task id of job gc ([#4163](https://github.com/dragonflyoss/dragonfly/issues/4163))
-
 
 <a name="v2.2.4-rc.2"></a>
 ## [v2.2.4-rc.2] - 2025-06-25
@@ -838,7 +1071,6 @@
 
 ### Feat
 - support HTTPS protocol for otel ([#4159](https://github.com/dragonflyoss/dragonfly/issues/4159))
-
 
 <a name="v2.2.4-rc.1"></a>
 ## [v2.2.4-rc.1] - 2025-06-24
@@ -855,7 +1087,6 @@
 - add logLevel and remove verbose ([#4157](https://github.com/dragonflyoss/dragonfly/issues/4157))
 - remove unique index uk_casbin_rule from CasbinRule model to resolve permission issue ([#4156](https://github.com/dragonflyoss/dragonfly/issues/4156))
 - add --log-level support for manager and scheduler ([#4146](https://github.com/dragonflyoss/dragonfly/issues/4146))
-
 
 <a name="v2.2.4-rc.0"></a>
 ## [v2.2.4-rc.0] - 2025-06-19
@@ -878,7 +1109,6 @@
 - add headers for tracing ([#4129](https://github.com/dragonflyoss/dragonfly/issues/4129))
 - add the type in the gc job args ([#4126](https://github.com/dragonflyoss/dragonfly/issues/4126))
 
-
 <a name="v2.2.4-beta.1"></a>
 ## [v2.2.4-beta.1] - 2025-06-06
 ### Chore
@@ -892,7 +1122,6 @@
 
 ### Feat
 - update validate for job's handler ([#4113](https://github.com/dragonflyoss/dragonfly/issues/4113))
-
 
 <a name="v2.2.4-beta.0"></a>
 ## [v2.2.4-beta.0] - 2025-05-29
@@ -909,7 +1138,6 @@
 ### Feat
 - **manager:** optimizing tracing configuration ([#4102](https://github.com/dragonflyoss/dragonfly/issues/4102))
 
-
 <a name="v2.2.3"></a>
 ## [v2.2.3] - 2025-05-21
 ### Chore
@@ -922,7 +1150,6 @@
 - update Redis connection pool configuration ([#4086](https://github.com/dragonflyoss/dragonfly/issues/4086))
 - update machinery to v1.10.14 and adjust Redis config ([#4075](https://github.com/dragonflyoss/dragonfly/issues/4075))
 - **manager:** add ratelimiter for job oapi ([#4088](https://github.com/dragonflyoss/dragonfly/issues/4088))
-
 
 <a name="v2.2.3-rc.4"></a>
 ## [v2.2.3-rc.4] - 2025-05-16
@@ -938,13 +1165,11 @@
 ### Fix
 - add the authorization for get configs API ([#4067](https://github.com/dragonflyoss/dragonfly/issues/4067))
 
-
 <a name="v2.2.3-rc.3"></a>
 ## [v2.2.3-rc.3] - 2025-05-14
 ### Feat
 - support preheat by peer count ([#4066](https://github.com/dragonflyoss/dragonfly/issues/4066))
 - add task type to ID generation for Standard and PersistentCache tasks ([#4065](https://github.com/dragonflyoss/dragonfly/issues/4065))
-
 
 <a name="v2.2.3-rc.2"></a>
 ## [v2.2.3-rc.2] - 2025-05-13
@@ -962,7 +1187,6 @@
 
 ### Refactor
 - **manager:** redis proxy to use bufio.Reader for protocol detection ([#4062](https://github.com/dragonflyoss/dragonfly/issues/4062))
-
 
 <a name="v2.2.3-rc.1"></a>
 ## [v2.2.3-rc.1] - 2025-05-08
@@ -995,7 +1219,6 @@
 ### Refactor
 - pass context to run gc task ([#4042](https://github.com/dragonflyoss/dragonfly/issues/4042))
 
-
 <a name="v2.2.3-rc.0"></a>
 ## [v2.2.3-rc.0] - 2025-04-28
 ### Chore
@@ -1017,7 +1240,6 @@
 - migrate the job gc to mananger gc server ([#3991](https://github.com/dragonflyoss/dragonfly/issues/3991))
 - **peer_manager:** remove unnecessary log in RunGC ([#3984](https://github.com/dragonflyoss/dragonfly/issues/3984))
 - **task_manager:** Remove unnecessary error log in RunGC ([#3985](https://github.com/dragonflyoss/dragonfly/issues/3985))
-
 
 <a name="v2.2.2"></a>
 ## [v2.2.2] - 2025-04-22
@@ -1070,7 +1292,6 @@
 - **dragonfly-client-storage:** add e2e test for cache upload/download. ([#3941](https://github.com/dragonflyoss/dragonfly/issues/3941))
 - **e2e:** optimize testing for preheating in cache ([#3952](https://github.com/dragonflyoss/dragonfly/issues/3952))
 
-
 <a name="v2.2.2-rc.0"></a>
 ## [v2.2.2-rc.0] - 2025-04-11
 ### Chore
@@ -1113,7 +1334,6 @@
 ### Refactor
 - use slices.Contains to check the permission ([#3940](https://github.com/dragonflyoss/dragonfly/issues/3940))
 
-
 <a name="v2.2.1"></a>
 ## [v2.2.1] - 2025-03-12
 ### Chore
@@ -1124,7 +1344,6 @@
 - **deps:** bump codecov/codecov-action from 5.3.1 to 5.4.0 ([#3878](https://github.com/dragonflyoss/dragonfly/issues/3878))
 - **deps:** bump golang.org/x/time from 0.10.0 to 0.11.0 ([#3875](https://github.com/dragonflyoss/dragonfly/issues/3875))
 - **deps:** bump go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin from 0.59.0 to 0.60.0 ([#3874](https://github.com/dragonflyoss/dragonfly/issues/3874))
-
 
 <a name="v2.2.1-rc.3"></a>
 ## [v2.2.1-rc.3] - 2025-03-10
@@ -1141,7 +1360,6 @@
 ### Feat
 - update helm charts and remove storage config in scheduler ([#3873](https://github.com/dragonflyoss/dragonfly/issues/3873))
 - support to set piece length for preheat ([#3848](https://github.com/dragonflyoss/dragonfly/issues/3848))
-
 
 <a name="v2.2.1-rc.2"></a>
 ## [v2.2.1-rc.2] - 2025-02-25
@@ -1160,7 +1378,6 @@
 ### Feat
 - support to set piece length for preheat
 
-
 <a name="v2.2.1-rc.1"></a>
 ## [v2.2.1-rc.1] - 2025-02-20
 ### Chore
@@ -1175,7 +1392,6 @@
 ### Feat
 - replace Pipeliner with lua ([#3846](https://github.com/dragonflyoss/dragonfly/issues/3846))
 - **scheduler:** handle DownloadPieceFinishedRequest and DownloadPieceFailedRequest asynchronously ([#3847](https://github.com/dragonflyoss/dragonfly/issues/3847))
-
 
 <a name="v2.2.1-rc.0"></a>
 ## [v2.2.1-rc.0] - 2025-02-12
@@ -1241,7 +1457,6 @@
 ### Test
 - add the e2e test cases for download & prefetch rate limit ([#3757](https://github.com/dragonflyoss/dragonfly/issues/3757))
 
-
 <a name="v2.2.0"></a>
 ## [v2.2.0] - 2024-12-31
 ### Chore
@@ -1268,7 +1483,6 @@
 ### Fix
 - skip the sync peer that does not belong to the scheduler cluster ([#3731](https://github.com/dragonflyoss/dragonfly/issues/3731))
 
-
 <a name="v2.1.67"></a>
 ## [v2.1.67] - 2024-12-23
 ### Chore
@@ -1277,7 +1491,6 @@
 
 ### Docs
 - change the order of the badges ([#3716](https://github.com/dragonflyoss/dragonfly/issues/3716))
-
 
 <a name="v2.1.66"></a>
 ## [v2.1.66] - 2024-12-17
@@ -1306,7 +1519,6 @@
 - add AllSeedPeersScope for preheating ([#3698](https://github.com/dragonflyoss/dragonfly/issues/3698))
 - load empty return false in persistentcache ([#3697](https://github.com/dragonflyoss/dragonfly/issues/3697))
 
-
 <a name="v2.1.65"></a>
 ## [v2.1.65] - 2024-12-06
 ### Chore
@@ -1328,7 +1540,6 @@
 - optimize implement of the sync peers ([#3677](https://github.com/dragonflyoss/dragonfly/issues/3677))
 - remove deploy without docker compose ([#3672](https://github.com/dragonflyoss/dragonfly/issues/3672))
 - support CRC-32-Castagnoli algorithm ([#3664](https://github.com/dragonflyoss/dragonfly/issues/3664))
-
 
 <a name="v2.1.64"></a>
 ## [v2.1.64] - 2024-11-22
@@ -1353,7 +1564,6 @@
 - add disk bandwidth information for host ([#3652](https://github.com/dragonflyoss/dragonfly/issues/3652))
 - add garbage collection for persistent cache host ([#3642](https://github.com/dragonflyoss/dragonfly/issues/3642))
 - store persistent cache host by announce host api ([#3640](https://github.com/dragonflyoss/dragonfly/issues/3640))
-
 
 <a name="v2.1.63"></a>
 ## [v2.1.63] - 2024-11-11
@@ -1383,7 +1593,6 @@
 ### Fix
 - generate wrong sql with gorm ([#3626](https://github.com/dragonflyoss/dragonfly/issues/3626))
 
-
 <a name="v2.1.62"></a>
 ## [v2.1.62] - 2024-10-28
 ### Chore
@@ -1407,7 +1616,6 @@
 - refactor the tests for the list hosts and delete host ([#3605](https://github.com/dragonflyoss/dragonfly/issues/3605))
 - refactor e2e testings of the client leaving ([#3590](https://github.com/dragonflyoss/dragonfly/issues/3590))
 
-
 <a name="v2.1.61"></a>
 ## [v2.1.61] - 2024-10-17
 ### Chore
@@ -1427,7 +1635,6 @@
 - support set self-signed cert for service ([#3568](https://github.com/dragonflyoss/dragonfly/issues/3568))
 - add fsm for persistent cache peer ([#3563](https://github.com/dragonflyoss/dragonfly/issues/3563))
 
-
 <a name="v2.1.60"></a>
 ## [v2.1.60] - 2024-10-09
 ### Chore
@@ -1445,7 +1652,6 @@
 
 ### Test
 - remove scheduler e2e test ([#3543](https://github.com/dragonflyoss/dragonfly/issues/3543))
-
 
 <a name="v2.1.59"></a>
 ## [v2.1.59] - 2024-09-26
@@ -1471,7 +1677,6 @@
 ### Test
 - generate mode task id for testings ([#3526](https://github.com/dragonflyoss/dragonfly/issues/3526))
 
-
 <a name="v2.1.58"></a>
 ## [v2.1.58] - 2024-09-20
 ### Chore
@@ -1486,7 +1691,6 @@
 
 ### Refactor
 - get task job and delete task job ([#3522](https://github.com/dragonflyoss/dragonfly/issues/3522))
-
 
 <a name="v2.1.57"></a>
 ## [v2.1.57] - 2024-09-18
@@ -1523,7 +1727,6 @@
 - fixed the token-permission and pinned dependencies ([#3513](https://github.com/dragonflyoss/dragonfly/issues/3513))
 - add sentinel authentication settings ([#3484](https://github.com/dragonflyoss/dragonfly/issues/3484))
 
-
 <a name="v2.1.56"></a>
 ## [v2.1.56] - 2024-09-06
 ### Chore
@@ -1555,7 +1758,6 @@
 - fix null pointer dereference issue when parent task storage registration fails  ([#3458](https://github.com/dragonflyoss/dragonfly/issues/3458))
 - AutoIssueCert loses control in dfdaemon([#3422](https://github.com/dragonflyoss/dragonfly/issues/3422)) ([#3423](https://github.com/dragonflyoss/dragonfly/issues/3423))
 
-
 <a name="v2.1.55"></a>
 ## [v2.1.55] - 2024-08-16
 ### Chore
@@ -1574,12 +1776,10 @@
 - reuse length check ([#3432](https://github.com/dragonflyoss/dragonfly/issues/3432))
 - start with zero half-open interval range ([#3431](https://github.com/dragonflyoss/dragonfly/issues/3431))
 
-
 <a name="v2.1.54"></a>
 ## [v2.1.54] - 2024-08-07
 ### Chore
 - update client verison to v0.1.96 ([#3420](https://github.com/dragonflyoss/dragonfly/issues/3420))
-
 
 <a name="v2.1.53"></a>
 ## [v2.1.53] - 2024-08-06
@@ -1612,14 +1812,12 @@
 ### Refractor
 - fix typo in object storage.go  ([#3374](https://github.com/dragonflyoss/dragonfly/issues/3374))
 
-
 <a name="v2.1.52"></a>
 ## [v2.1.52] - 2024-07-15
 ### Chore
 - update client and console version ([#3376](https://github.com/dragonflyoss/dragonfly/issues/3376))
 - update chart version for rust client ([#3373](https://github.com/dragonflyoss/dragonfly/issues/3373))
 - **deps:** bump google.golang.org/grpc from 1.64.0 to 1.64.1 ([#3371](https://github.com/dragonflyoss/dragonfly/issues/3371))
-
 
 <a name="v2.1.51"></a>
 ## [v2.1.51] - 2024-07-09
@@ -1644,7 +1842,6 @@
 - update comments and define size constant for human readable ([#3363](https://github.com/dragonflyoss/dragonfly/issues/3363))
 - Preallocate pieceDigests slice in genMetadata for improved ([#3325](https://github.com/dragonflyoss/dragonfly/issues/3325))
 
-
 <a name="v2.1.50"></a>
 ## [v2.1.50] - 2024-06-27
 ### Chore
@@ -1657,7 +1854,6 @@
 ### Feat
 - reduce the scheduler return content of the parent ([#3349](https://github.com/dragonflyoss/dragonfly/issues/3349))
 - optimize peertask watch dog ([#3327](https://github.com/dragonflyoss/dragonfly/issues/3327))
-
 
 <a name="v2.1.49"></a>
 ## [v2.1.49] - 2024-06-20
@@ -1673,12 +1869,10 @@
 - add cache peer to grpc api ([#3334](https://github.com/dragonflyoss/dragonfly/issues/3334))
 - update api protoc version to v2.0.118 ([#3326](https://github.com/dragonflyoss/dragonfly/issues/3326))
 
-
-<a name="v2.1.47"></a>
-## [v2.1.47] - 2024-06-14
-
 <a name="v2.1.48"></a>
 ## [v2.1.48] - 2024-06-14
+<a name="v2.1.47"></a>
+## [v2.1.47] - 2024-06-14
 ### Chore
 - update client-rs version ([#3321](https://github.com/dragonflyoss/dragonfly/issues/3321))
 - update client and console verison ([#3319](https://github.com/dragonflyoss/dragonfly/issues/3319))
@@ -1706,7 +1900,6 @@
 - correct spelling typos ([#3312](https://github.com/dragonflyoss/dragonfly/issues/3312))
 - clean running piece done ([#3308](https://github.com/dragonflyoss/dragonfly/issues/3308))
 
-
 <a name="v2.1.46"></a>
 ## [v2.1.46] - 2024-05-24
 ### Chore
@@ -1716,7 +1909,6 @@
 - **deps:** bump google.golang.org/api from 0.180.0 to 0.181.0 ([#3287](https://github.com/dragonflyoss/dragonfly/issues/3287))
 - **deps:** bump github.com/gin-gonic/gin from 1.9.1 to 1.10.0 ([#3284](https://github.com/dragonflyoss/dragonfly/issues/3284))
 - **deps:** bump helm/kind-action from 1.9.0 to 1.10.0 ([#3282](https://github.com/dragonflyoss/dragonfly/issues/3282))
-
 
 <a name="v2.1.45"></a>
 ## [v2.1.45] - 2024-05-17
@@ -1743,7 +1935,6 @@
 
 ### Test
 - add nydus e2e testing for API v2 ([#3234](https://github.com/dragonflyoss/dragonfly/issues/3234))
-
 
 <a name="v2.1.44"></a>
 ## [v2.1.44] - 2024-05-07
@@ -1773,7 +1964,6 @@
 - delayed checking Seed Peer download content ([#3230](https://github.com/dragonflyoss/dragonfly/issues/3230))
 - add unit test for manager handler ([#3222](https://github.com/dragonflyoss/dragonfly/issues/3222))
 
-
 <a name="v2.1.43"></a>
 ## [v2.1.43] - 2024-04-24
 ### Chore
@@ -1787,7 +1977,6 @@
 
 ### Test
 - add compatibility e2e testing for v2 ([#3216](https://github.com/dragonflyoss/dragonfly/issues/3216))
-
 
 <a name="v2.1.42"></a>
 ## [v2.1.42] - 2024-04-22
@@ -1803,7 +1992,6 @@
 - add piece lenght, tag, application test cases for dfget downloading ([#3207](https://github.com/dragonflyoss/dragonfly/issues/3207))
 - add download with dfget e2e test for API v2(Rust Client) ([#3205](https://github.com/dragonflyoss/dragonfly/issues/3205))
 - add containerd e2e testings to API v2(rust client) ([#3203](https://github.com/dragonflyoss/dragonfly/issues/3203))
-
 
 <a name="v2.1.41"></a>
 ## [v2.1.41] - 2024-04-17
@@ -1824,7 +2012,6 @@
 - typo in manager database ([#3191](https://github.com/dragonflyoss/dragonfly/issues/3191))
 - single long task keepalive ([#3184](https://github.com/dragonflyoss/dragonfly/issues/3184))
 
-
 <a name="v2.1.40"></a>
 ## [v2.1.40] - 2024-04-10
 ### Chore
@@ -1832,7 +2019,6 @@
 
 ### Feat
 - peer exchange ([#3141](https://github.com/dragonflyoss/dragonfly/issues/3141))
-
 
 <a name="v2.1.39"></a>
 ## [v2.1.39] - 2024-04-09
@@ -1854,7 +2040,6 @@
 - tunnel https ([#3153](https://github.com/dragonflyoss/dragonfly/issues/3153))
 - tiny piece digest reader ([#3164](https://github.com/dragonflyoss/dragonfly/issues/3164))
 - parent peertask conductor race condition ([#3154](https://github.com/dragonflyoss/dragonfly/issues/3154))
-
 
 <a name="v2.1.38"></a>
 ## [v2.1.38] - 2024-03-28
@@ -1878,7 +2063,6 @@
 - make e2e-test ([#3143](https://github.com/dragonflyoss/dragonfly/issues/3143))
 - storage buffer size ([#3130](https://github.com/dragonflyoss/dragonfly/issues/3130))
 
-
 <a name="v2.1.37"></a>
 ## [v2.1.37] - 2024-03-15
 ### Chore
@@ -1894,7 +2078,6 @@
 - add e2e testings framework for rust client and add docker layer cache ([#3123](https://github.com/dragonflyoss/dragonfly/issues/3123))
 - rename e2eutil to util ([#3122](https://github.com/dragonflyoss/dragonfly/issues/3122))
 
-
 <a name="v2.1.36"></a>
 ## [v2.1.36] - 2024-03-12
 ### Chore
@@ -1904,7 +2087,6 @@
 - **deps:** bump gorm.io/driver/postgres from 1.5.2 to 1.5.7 ([#3110](https://github.com/dragonflyoss/dragonfly/issues/3110))
 - **deps:** bump google.golang.org/api from 0.165.0 to 0.169.0 ([#3113](https://github.com/dragonflyoss/dragonfly/issues/3113))
 - **deps:** bump github.com/go-playground/validator/v10 from 10.18.0 to 10.19.0 ([#3109](https://github.com/dragonflyoss/dragonfly/issues/3109))
-
 
 <a name="v2.1.35"></a>
 ## [v2.1.35] - 2024-03-08
@@ -1923,7 +2105,6 @@
 - erorr middleware set error message return headers were already written ([#3105](https://github.com/dragonflyoss/dragonfly/issues/3105))
 - typo in scheduler config ([#3095](https://github.com/dragonflyoss/dragonfly/issues/3095))
 
-
 <a name="v2.1.34"></a>
 ## [v2.1.34] - 2024-02-28
 ### Chore
@@ -1937,7 +2118,6 @@
 - add ip to keepalive's params ([#3094](https://github.com/dragonflyoss/dragonfly/issues/3094))
 - make log rotation settings configurable ([#3085](https://github.com/dragonflyoss/dragonfly/issues/3085))
 - replace bitmap with bitset ([#3023](https://github.com/dragonflyoss/dragonfly/issues/3023))
-
 
 <a name="v2.1.33"></a>
 ## [v2.1.33] - 2024-02-21
@@ -1955,7 +2135,6 @@
 ### Fix
 - dfcache daemon sock ([#3079](https://github.com/dragonflyoss/dragonfly/issues/3079))
 
-
 <a name="v2.1.32"></a>
 ## [v2.1.32] - 2024-02-08
 ### Chore
@@ -1971,7 +2150,6 @@
 
 ### Fix
 - comments in neighbours function ([#3069](https://github.com/dragonflyoss/dragonfly/issues/3069))
-
 
 <a name="v2.1.31"></a>
 ## [v2.1.31] - 2024-01-30
@@ -1997,7 +2175,6 @@
 - change request header in response ([#3038](https://github.com/dragonflyoss/dragonfly/issues/3038))
 - CanAddPeerEdge is moved to the end of filter ([#3036](https://github.com/dragonflyoss/dragonfly/issues/3036))
 
-
 <a name="v2.1.30"></a>
 ## [v2.1.30] - 2024-01-16
 ### Chore
@@ -2013,7 +2190,6 @@
 
 ### Test
 - remove failed case in handleDownloadPeerStartedRequest ([#3017](https://github.com/dragonflyoss/dragonfly/issues/3017))
-
 
 <a name="v2.1.29"></a>
 ## [v2.1.29] - 2024-01-10
@@ -2032,7 +2208,6 @@
 - report bad parents and add bad parents to block parent set ([#3010](https://github.com/dragonflyoss/dragonfly/issues/3010))
 - change state set when trigger seed peer ([#3003](https://github.com/dragonflyoss/dragonfly/issues/3003))
 - remove maxScheduleCount and optimize register in v2 ([#3001](https://github.com/dragonflyoss/dragonfly/issues/3001))
-
 
 <a name="v2.1.28"></a>
 ## [v2.1.28] - 2024-01-02
@@ -2061,12 +2236,10 @@
 ### Test
 - add slice unit test ([#2985](https://github.com/dragonflyoss/dragonfly/issues/2985))
 
-
 <a name="v2.1.27"></a>
 ## [v2.1.27] - 2023-12-22
 ### Chore
 - grpc reverts to v1.60.0-dev version ([#2969](https://github.com/dragonflyoss/dragonfly/issues/2969))
-
 
 <a name="v2.1.26"></a>
 ## [v2.1.26] - 2023-12-22
@@ -2094,7 +2267,6 @@
 ### Fix
 - change "ASK" to "ACK" in adopters.md ([#2960](https://github.com/dragonflyoss/dragonfly/issues/2960))
 - add context timeout to health check ([#2943](https://github.com/dragonflyoss/dragonfly/issues/2943))
-
 
 <a name="v2.1.25"></a>
 ## [v2.1.25] - 2023-12-13
@@ -3908,7 +4080,6 @@
 - manager config ([#392](https://github.com/dragonflyoss/dragonfly/issues/392))
 - idgen add digest ([#243](https://github.com/dragonflyoss/dragonfly/issues/243))
 
-
 <a name="v2.0.10"></a>
 ## [v2.0.10] - 2023-12-11
 ### Chore
@@ -5280,7 +5451,6 @@
 - manager config ([#392](https://github.com/dragonflyoss/dragonfly/issues/392))
 - idgen add digest ([#243](https://github.com/dragonflyoss/dragonfly/issues/243))
 
-
 <a name="v2.1.24"></a>
 ## [v2.1.24] - 2023-12-07
 ### Chore
@@ -5312,7 +5482,6 @@
 - CANNOT connet to Redis with special password [#2893](https://github.com/dragonflyoss/dragonfly/issues/2893) ([#2894](https://github.com/dragonflyoss/dragonfly/issues/2894))
 - digest and range validation in v2 ([#2892](https://github.com/dragonflyoss/dragonfly/issues/2892))
 
-
 <a name="v2.1.23"></a>
 ## [v2.1.23] - 2023-11-16
 ### Chore
@@ -5330,13 +5499,11 @@
 - remove TinyTaskResponse and SmallTaskResponse message ([#2881](https://github.com/dragonflyoss/dragonfly/issues/2881))
 - change ratelimit's DefaultQPS and DefaultBurst ([#2872](https://github.com/dragonflyoss/dragonfly/issues/2872))
 
-
 <a name="v2.1.22"></a>
 ## [v2.1.22] - 2023-11-09
 ### Feat
 - add getObjectStorageMetadata to dfstore ([#2869](https://github.com/dragonflyoss/dragonfly/issues/2869))
 - add MaxScheduleCount and GetSeedPeers ([#2868](https://github.com/dragonflyoss/dragonfly/issues/2868))
-
 
 <a name="v2.1.21"></a>
 ## [v2.1.21] - 2023-11-08
@@ -5358,12 +5525,10 @@
 ### Refactor
 - preheat with multi arch image layers ([#2864](https://github.com/dragonflyoss/dragonfly/issues/2864))
 
-
 <a name="v2.1.20"></a>
 ## [v2.1.20] - 2023-11-03
 ### Chore
 - update console verison to v1.0.20 ([#2850](https://github.com/dragonflyoss/dragonfly/issues/2850))
-
 
 <a name="v2.1.19"></a>
 ## [v2.1.19] - 2023-11-01
@@ -5383,7 +5548,6 @@
 ### Fix
 - getObject in oss ([#2846](https://github.com/dragonflyoss/dragonfly/issues/2846))
 
-
 <a name="v2.1.18"></a>
 ## [v2.1.18] - 2023-10-30
 ### Feat
@@ -5392,7 +5556,6 @@
 ### Fix
 - if scheduler has no seed peer, return error in preheating ([#2835](https://github.com/dragonflyoss/dragonfly/issues/2835))
 - filter Authorization header from preheat log ([#2817](https://github.com/dragonflyoss/dragonfly/issues/2817))
-
 
 <a name="v2.1.17"></a>
 ## [v2.1.17] - 2023-10-26
@@ -5417,7 +5580,6 @@
 ### Fix
 - console build failed ([#2814](https://github.com/dragonflyoss/dragonfly/issues/2814))
 
-
 <a name="v2.1.16"></a>
 ## [v2.1.16] - 2023-10-16
 ### Chore
@@ -5433,7 +5595,6 @@
 ### Fix
 - sync peer with unknow relation ([#2800](https://github.com/dragonflyoss/dragonfly/issues/2800))
 
-
 <a name="v2.1.14"></a>
 ## [v2.1.14] - 2023-10-10
 ### Chore
@@ -5442,12 +5603,10 @@
 ### Fix
 - task length did not match range length ([#2787](https://github.com/dragonflyoss/dragonfly/issues/2787))
 
-
-<a name="v2.1.15"></a>
-## [v2.1.15] - 2023-10-10
-
 <a name="v2.1.13"></a>
 ## [v2.1.13] - 2023-10-10
+<a name="v2.1.15"></a>
+## [v2.1.15] - 2023-10-10
 ### Chore
 - change gorm-adapter version to v3.5.0 ([#2774](https://github.com/dragonflyoss/dragonfly/issues/2774))
 - **deps:** bump go.opentelemetry.io/otel/sdk from 1.17.0 to 1.19.0 ([#2782](https://github.com/dragonflyoss/dragonfly/issues/2782))
@@ -5459,7 +5618,6 @@
 
 ### Fix
 - per page count in peer api ([#2775](https://github.com/dragonflyoss/dragonfly/issues/2775))
-
 
 <a name="v2.1.12"></a>
 ## [v2.1.12] - 2023-10-08
@@ -5491,7 +5649,6 @@
 - add unit test for GetLastModified ([#2747](https://github.com/dragonflyoss/dragonfly/issues/2747))
 - add unit test for Notify ([#2748](https://github.com/dragonflyoss/dragonfly/issues/2748))
 
-
 <a name="v2.1.11"></a>
 ## [v2.1.11] - 2023-09-19
 ### Chore
@@ -5509,7 +5666,6 @@
 
 ### Fix
 - dfget couldn't download s3 directory correctly ([#2731](https://github.com/dragonflyoss/dragonfly/issues/2731))
-
 
 <a name="v2.1.10"></a>
 ## [v2.1.10] - 2023-09-15
@@ -5529,7 +5685,6 @@
 ### Test
 - add unit test for Convert ([#2725](https://github.com/dragonflyoss/dragonfly/issues/2725))
 
-
 <a name="v2.1.9"></a>
 ## [v2.1.9] - 2023-09-12
 ### Chore
@@ -5546,7 +5701,6 @@
 
 ### Test
 - add unit test for Items ([#2703](https://github.com/dragonflyoss/dragonfly/issues/2703))
-
 
 <a name="v2.1.8"></a>
 ## [v2.1.8] - 2023-09-05
@@ -5583,7 +5737,6 @@
 - add unit test for safeSocketControl ([#2684](https://github.com/dragonflyoss/dragonfly/issues/2684))
 - add unit test for MarshalResponse ([#2683](https://github.com/dragonflyoss/dragonfly/issues/2683))
 
-
 <a name="v2.1.7"></a>
 ## [v2.1.7] - 2023-08-25
 ### Chore
@@ -5609,12 +5762,10 @@
 - add unit test for DfgetConfig.Validate ([#2666](https://github.com/dragonflyoss/dragonfly/issues/2666))
 - add unit test for Dfget.parseHeader ([#2665](https://github.com/dragonflyoss/dragonfly/issues/2665))
 
-
 <a name="v2.1.6"></a>
 ## [v2.1.6] - 2023-08-21
 ### Chore
 - update console version to v1.0.9 ([#2656](https://github.com/dragonflyoss/dragonfly/issues/2656))
-
 
 <a name="v2.1.5"></a>
 ## [v2.1.5] - 2023-08-21
@@ -5633,12 +5784,10 @@
 - rename Test_Validate to TestDfstoreConfig_Validate ([#2644](https://github.com/dragonflyoss/dragonfly/issues/2644))
 - add unit tests for dfstore ([#2643](https://github.com/dragonflyoss/dragonfly/issues/2643))
 
-
 <a name="v2.1.4"></a>
 ## [v2.1.4] - 2023-08-16
 ### Chore
 - update console to v1.0.5 ([#2640](https://github.com/dragonflyoss/dragonfly/issues/2640))
-
 
 <a name="v2.1.3"></a>
 ## [v2.1.3] - 2023-08-15
@@ -5650,12 +5799,10 @@
 ### Fix
 - add traffic ([#2634](https://github.com/dragonflyoss/dragonfly/issues/2634))
 
-
 <a name="v2.1.2"></a>
 ## [v2.1.2] - 2023-08-15
 ### Chore
 - update console to v1.0.3 ([#2638](https://github.com/dragonflyoss/dragonfly/issues/2638))
-
 
 <a name="v2.1.1"></a>
 ## [v2.1.1] - 2023-08-15
@@ -5696,12 +5843,10 @@
 ### Refactor
 - file close error
 
-
 <a name="v2.1.0"></a>
 ## [v2.1.0] - 2023-08-04
 ### Chore
 - release v2.1.0 ([#2597](https://github.com/dragonflyoss/dragonfly/issues/2597))
-
 
 <a name="v2.1.0-rc.0"></a>
 ## [v2.1.0-rc.0] - 2023-08-03
@@ -5713,7 +5858,6 @@
 - create seed peer with active state in manager ([#2593](https://github.com/dragonflyoss/dragonfly/issues/2593))
 - change seed peer state to active in UpdateSeedPeer api ([#2592](https://github.com/dragonflyoss/dragonfly/issues/2592))
 - implement DeleteSeedPeer api in manager ([#2591](https://github.com/dragonflyoss/dragonfly/issues/2591))
-
 
 <a name="v2.1.0-beta.4"></a>
 ## [v2.1.0-beta.4] - 2023-08-01
@@ -5739,12 +5883,10 @@
 - add unit test for seedPeerClient.Addrs ([#2589](https://github.com/dragonflyoss/dragonfly/issues/2589))
 - add unit tests for PieceDownloader ([#2570](https://github.com/dragonflyoss/dragonfly/issues/2570))
 
-
 <a name="v2.1.0-beta.3"></a>
 ## [v2.1.0-beta.3] - 2023-07-26
 ### Feat
 - change per_page to 1000 ([#2576](https://github.com/dragonflyoss/dragonfly/issues/2576))
-
 
 <a name="v2.1.0-beta.2"></a>
 ## [v2.1.0-beta.2] - 2023-07-25
@@ -5814,7 +5956,6 @@
 - add unit tests for DownloadCount and NetworkTopologyCount ([#2512](https://github.com/dragonflyoss/dragonfly/issues/2512))
 - replace keys with scan in redis client ([#2509](https://github.com/dragonflyoss/dragonfly/issues/2509))
 - optimize config in scheduler ([#2511](https://github.com/dragonflyoss/dragonfly/issues/2511))
-
 
 <a name="v2.1.0-beta.1"></a>
 ## [v2.1.0-beta.1] - 2023-06-28
@@ -7324,7 +7465,6 @@
 - manager config ([#392](https://github.com/dragonflyoss/dragonfly/issues/392))
 - idgen add digest ([#243](https://github.com/dragonflyoss/dragonfly/issues/243))
 
-
 <a name="v2.1.0-beta.0"></a>
 ## [v2.1.0-beta.0] - 2023-06-15
 ### Chore
@@ -7384,7 +7524,6 @@
 - add unit test for ComputePieceCount ([#2401](https://github.com/dragonflyoss/dragonfly/issues/2401))
 - add probes and network topology unit tests ([#2390](https://github.com/dragonflyoss/dragonfly/issues/2390))
 
-
 <a name="v2.1.0-alpha.9"></a>
 ## [v2.1.0-alpha.9] - 2023-05-26
 ### Feat
@@ -7393,7 +7532,6 @@
 
 ### Test
 - add unit tests in pkg/redis ([#2384](https://github.com/dragonflyoss/dragonfly/issues/2384))
-
 
 <a name="v2.1.0-alpha.8"></a>
 ## [v2.1.0-alpha.8] - 2023-05-25
@@ -7425,7 +7563,6 @@
 - add slice packege tests ([#2386](https://github.com/dragonflyoss/dragonfly/issues/2386))
 - add test case "new dfpath by dataDir" ([#2368](https://github.com/dragonflyoss/dragonfly/issues/2368))
 
-
 <a name="v2.1.0-alpha.7"></a>
 ## [v2.1.0-alpha.7] - 2023-05-22
 ### Chore
@@ -7450,7 +7587,6 @@
 ### Test
 - improve timeout in recursive download ([#2367](https://github.com/dragonflyoss/dragonfly/issues/2367))
 
-
 <a name="v2.1.0-alpha.6"></a>
 ## [v2.1.0-alpha.6] - 2023-05-11
 ### Chore
@@ -7468,7 +7604,6 @@
 ### Fix
 - SyncPieceViaHTTPS not work ([#2329](https://github.com/dragonflyoss/dragonfly/issues/2329))
 
-
 <a name="v2.0.9"></a>
 ## [v2.0.9] - 2023-05-08
 ### Chore
@@ -7484,7 +7619,6 @@
 
 ### Fix
 - object downloads failed by dfstore when dfdaemon enabled concurrent ([#2328](https://github.com/dragonflyoss/dragonfly/issues/2328))
-
 
 <a name="v2.1.0-alpha.5"></a>
 ## [v2.1.0-alpha.5] - 2023-04-26
@@ -7518,7 +7652,6 @@
 
 ### Fix
 - redis validation in scheduler config ([#2287](https://github.com/dragonflyoss/dragonfly/issues/2287))
-
 
 <a name="v2.1.0-alpha.4"></a>
 ## [v2.1.0-alpha.4] - 2023-04-13
@@ -7557,12 +7690,10 @@
 - modify the traversal condition for Items ([#2250](https://github.com/dragonflyoss/dragonfly/issues/2250))
 - ip and hostname params in FindSchedulerClusters ([#2249](https://github.com/dragonflyoss/dragonfly/issues/2249))
 
-
 <a name="v2.1.0-alpha.3"></a>
 ## [v2.1.0-alpha.3] - 2023-03-30
 ### Feat
 - add logger.CoreLogger to searcher plugin ([#2232](https://github.com/dragonflyoss/dragonfly/issues/2232))
-
 
 <a name="v2.1.0-alpha.2"></a>
 ## [v2.1.0-alpha.2] - 2023-03-30
@@ -7574,7 +7705,6 @@
 
 ### Fix
 - traffic shaper record task not found ([#2226](https://github.com/dragonflyoss/dragonfly/issues/2226))
-
 
 <a name="v2.1.0-alpha.1"></a>
 ## [v2.1.0-alpha.1] - 2023-03-28
@@ -7602,7 +7732,6 @@
 
 ### Test
 - add new metrics test to service ([#2212](https://github.com/dragonflyoss/dragonfly/issues/2212))
-
 
 <a name="v2.1.0-alpha.0"></a>
 ## [v2.1.0-alpha.0] - 2023-03-21
@@ -7651,7 +7780,6 @@
 - add UT for byte String function ([#2170](https://github.com/dragonflyoss/dragonfly/issues/2170))
 - improve TestMin ([#2168](https://github.com/dragonflyoss/dragonfly/issues/2168))
 
-
 <a name="v2.0.9-rc.2"></a>
 ## [v2.0.9-rc.2] - 2023-03-13
 ### Chore
@@ -7693,7 +7821,6 @@
 - refactor client validate ut ([#2126](https://github.com/dragonflyoss/dragonfly/issues/2126))
 - add unit tests for DaemonConfig.Validate() ([#2119](https://github.com/dragonflyoss/dragonfly/issues/2119))
 
-
 <a name="v2.0.9-rc.1"></a>
 ## [v2.0.9-rc.1] - 2023-02-27
 ### Feat
@@ -7703,7 +7830,6 @@
 ### Fix
 - validate daemon gcInterval config ([#2118](https://github.com/dragonflyoss/dragonfly/issues/2118))
 
-
 <a name="v2.0.9-rc.0"></a>
 ## [v2.0.9-rc.0] - 2023-02-24
 ### Feat
@@ -7712,12 +7838,10 @@
 ### Refactor
 - preheat job ([#2113](https://github.com/dragonflyoss/dragonfly/issues/2113))
 
-
 <a name="v2.0.9-beta.4"></a>
 ## [v2.0.9-beta.4] - 2023-02-23
 ### Feat
 - add CIDR affinity to searcher ([#2111](https://github.com/dragonflyoss/dragonfly/issues/2111))
-
 
 <a name="v2.0.9-beta.3"></a>
 ## [v2.0.9-beta.3] - 2023-02-22
@@ -7752,7 +7876,6 @@
 ### Test
 - remove random test in pieceDispatcherTest ([#2106](https://github.com/dragonflyoss/dragonfly/issues/2106))
 
-
 <a name="v2.0.9-beta.2"></a>
 ## [v2.0.9-beta.2] - 2023-02-15
 ### Chore
@@ -7772,7 +7895,6 @@
 ### Refactor
 - task.SizeScope with v2 grpc in scheduler ([#2082](https://github.com/dragonflyoss/dragonfly/issues/2082))
 - task piece with v2 grpc ([#2080](https://github.com/dragonflyoss/dragonfly/issues/2080))
-
 
 <a name="v2.0.9-beta.1"></a>
 ## [v2.0.9-beta.1] - 2023-02-14
@@ -7823,7 +7945,6 @@
 - announcer and dynconfig with v2 verison of the manager grpc ([#2037](https://github.com/dragonflyoss/dragonfly/issues/2037))
 - resource host without scheduler v1 definition ([#2036](https://github.com/dragonflyoss/dragonfly/issues/2036))
 
-
 <a name="v2.0.9-beta.0"></a>
 ## [v2.0.9-beta.0] - 2023-01-19
 ### Chore
@@ -7849,7 +7970,6 @@
 ### Refactor
 - piece_dispatcher considering score of parent peer ([#1978](https://github.com/dragonflyoss/dragonfly/issues/1978))
 
-
 <a name="v2.0.9-alpha.10"></a>
 ## [v2.0.9-alpha.10] - 2023-01-13
 ### Chore
@@ -7863,7 +7983,6 @@
 - daemon recognize Code_SchedForbidden ([#1994](https://github.com/dragonflyoss/dragonfly/issues/1994))
 - count of total page in pagination ([#1993](https://github.com/dragonflyoss/dragonfly/issues/1993))
 - manager grpc filename ([#1992](https://github.com/dragonflyoss/dragonfly/issues/1992))
-
 
 <a name="v2.0.9-alpha.9"></a>
 ## [v2.0.9-alpha.9] - 2023-01-10
@@ -7887,7 +8006,6 @@
 ### Fix
 - client bitMap extend capacity ([#1973](https://github.com/dragonflyoss/dragonfly/issues/1973))
 
-
 <a name="v2.0.9-alpha.8"></a>
 ## [v2.0.9-alpha.8] - 2023-01-06
 ### Chore
@@ -7900,7 +8018,6 @@
 
 ### Fix
 - context of trigger seed peer ([#1971](https://github.com/dragonflyoss/dragonfly/issues/1971))
-
 
 <a name="v2.0.9-alpha.7"></a>
 ## [v2.0.9-alpha.7] - 2023-01-03
@@ -7987,7 +8104,6 @@
 - dynconfig without Unmarshal ([#1926](https://github.com/dragonflyoss/dragonfly/issues/1926))
 - back-to-source configuration ([#1895](https://github.com/dragonflyoss/dragonfly/issues/1895))
 
-
 <a name="v2.0.8"></a>
 ## [v2.0.8] - 2023-01-03
 ### Chore
@@ -7997,7 +8113,6 @@
 ### Fix
 - panic caused by hashring not being built ([#2132](https://github.com/dragonflyoss/dragonfly/issues/2132))
 - panic caused by hashring not being built
-
 
 <a name="v2.0.9-alpha.6"></a>
 ## [v2.0.9-alpha.6] - 2022-12-22
@@ -8022,7 +8137,6 @@
 - download context cancelled ([#1942](https://github.com/dragonflyoss/dragonfly/issues/1942))
 - peer keepalive with manager ([#1940](https://github.com/dragonflyoss/dragonfly/issues/1940))
 
-
 <a name="v2.0.9-alpha.5"></a>
 ## [v2.0.9-alpha.5] - 2022-12-19
 ### Feat
@@ -8033,12 +8147,10 @@
 ### Fix
 - panic caused by hashring not being built ([#1928](https://github.com/dragonflyoss/dragonfly/issues/1928))
 
-
 <a name="v2.0.9-alpha.4"></a>
 ## [v2.0.9-alpha.4] - 2022-12-14
 ### Feat
 - update version guage metrics ([#1927](https://github.com/dragonflyoss/dragonfly/issues/1927))
-
 
 <a name="v2.0.9-alpha.3"></a>
 ## [v2.0.9-alpha.3] - 2022-12-14
@@ -8059,13 +8171,11 @@
 ### Refactor
 - dynconfig without Unmarshal ([#1926](https://github.com/dragonflyoss/dragonfly/issues/1926))
 
-
 <a name="v2.0.9-alpha.2"></a>
 ## [v2.0.9-alpha.2] - 2022-12-12
 ### Feat
 - handle application not found ([#1913](https://github.com/dragonflyoss/dragonfly/issues/1913))
 - update priority api ([#1912](https://github.com/dragonflyoss/dragonfly/issues/1912))
-
 
 <a name="v2.0.9-alpha.1"></a>
 ## [v2.0.9-alpha.1] - 2022-12-09
@@ -8075,7 +8185,6 @@
 ### Feat
 - support redis sentinal ([#1910](https://github.com/dragonflyoss/dragonfly/issues/1910))
 - update submodule console ([#1908](https://github.com/dragonflyoss/dragonfly/issues/1908))
-
 
 <a name="v2.0.9-alpha.0"></a>
 ## [v2.0.9-alpha.0] - 2022-12-09
@@ -8116,13 +8225,11 @@
 ### Refactor
 - back-to-source configuration ([#1895](https://github.com/dragonflyoss/dragonfly/issues/1895))
 
-
 <a name="v2.0.8-rc.3"></a>
 ## [v2.0.8-rc.3] - 2022-11-25
 ### Feat
 - change announcer validation ([#1869](https://github.com/dragonflyoss/dragonfly/issues/1869))
 - add mysql read and write timeout ([#1868](https://github.com/dragonflyoss/dragonfly/issues/1868))
-
 
 <a name="v2.0.8-rc.2"></a>
 ## [v2.0.8-rc.2] - 2022-11-25
@@ -8136,14 +8243,12 @@
 ### Fix
 - [scheduler]  destPeer keepalive when downloaded by other peer ([#1865](https://github.com/dragonflyoss/dragonfly/issues/1865))
 
-
 <a name="v2.0.8-rc.1"></a>
 ## [v2.0.8-rc.1] - 2022-11-24
 ### Feat
 - scheduler supports storage config ([#1864](https://github.com/dragonflyoss/dragonfly/issues/1864))
 - store peer download information ([#1863](https://github.com/dragonflyoss/dragonfly/issues/1863))
 - manager changes filterParentLimit value ([#1859](https://github.com/dragonflyoss/dragonfly/issues/1859))
-
 
 <a name="v2.0.8-rc.0"></a>
 ## [v2.0.8-rc.0] - 2022-11-22
@@ -8174,7 +8279,6 @@
 - recursive download always return none error ([#1841](https://github.com/dragonflyoss/dragonfly/issues/1841))
 - expire header timezone ([#1840](https://github.com/dragonflyoss/dragonfly/issues/1840))
 
-
 <a name="v2.0.8-beta.3"></a>
 ## [v2.0.8-beta.3] - 2022-11-14
 ### Chore
@@ -8184,14 +8288,12 @@
 - optimize scope size is error ([#1831](https://github.com/dragonflyoss/dragonfly/issues/1831))
 - add timeout grpc and job ([#1830](https://github.com/dragonflyoss/dragonfly/issues/1830))
 
-
 <a name="v2.0.8-beta.2"></a>
 ## [v2.0.8-beta.2] - 2022-11-14
 ### Feat
 - optimize peer log ([#1828](https://github.com/dragonflyoss/dragonfly/issues/1828))
 - optional save list metadata to p2p ([#1822](https://github.com/dragonflyoss/dragonfly/issues/1822))
 - add s3 resource client and recursive e2e test ([#1826](https://github.com/dragonflyoss/dragonfly/issues/1826))
-
 
 <a name="v2.0.8-beta.1"></a>
 ## [v2.0.8-beta.1] - 2022-11-11
@@ -8202,7 +8304,6 @@
 - optimize preheat log ([#1827](https://github.com/dragonflyoss/dragonfly/issues/1827))
 - seed peer reuses traffic ([#1825](https://github.com/dragonflyoss/dragonfly/issues/1825))
 - optimize preheat ([#1824](https://github.com/dragonflyoss/dragonfly/issues/1824))
-
 
 <a name="v2.0.8-beta.0"></a>
 ## [v2.0.8-beta.0] - 2022-11-09
@@ -8224,25 +8325,21 @@
 ### Fix
 - otel goroutine leak ([#1815](https://github.com/dragonflyoss/dragonfly/issues/1815))
 
-
 <a name="v2.0.8-alpha.4"></a>
 ## [v2.0.8-alpha.4] - 2022-11-02
 ### Feat
 - add workHome and pluginDir to configuration
 - add otel trace in log ([#1804](https://github.com/dragonflyoss/dragonfly/issues/1804))
 
-
 <a name="v2.0.8-alpha.3"></a>
 ## [v2.0.8-alpha.3] - 2022-11-02
 ### Fix
 - gorm-adaptor pkg version ([#1805](https://github.com/dragonflyoss/dragonfly/issues/1805))
 
-
 <a name="v2.0.8-alpha.2"></a>
 ## [v2.0.8-alpha.2] - 2022-11-02
 ### Chore
 - add list log in rpc download ([#1802](https://github.com/dragonflyoss/dragonfly/issues/1802))
-
 
 <a name="v2.0.8-alpha.1"></a>
 ## [v2.0.8-alpha.1] - 2022-11-01
@@ -8259,7 +8356,6 @@
 
 ### Fix
 - leave host ([#1803](https://github.com/dragonflyoss/dragonfly/issues/1803))
-
 
 <a name="v2.0.8-alpha.0"></a>
 ## [v2.0.8-alpha.0] - 2022-10-28
@@ -8286,7 +8382,6 @@
 - daemon don't leaveHost when keepStorage=true ([#1790](https://github.com/dragonflyoss/dragonfly/issues/1790))
 - did not call scheduler leave tasks in forceGC ([#1782](https://github.com/dragonflyoss/dragonfly/issues/1782))
 
-
 <a name="v2.0.7"></a>
 ## [v2.0.7] - 2022-10-19
 ### Chore
@@ -8294,7 +8389,6 @@
 
 ### Fix
 - plugin builder ([#1775](https://github.com/dragonflyoss/dragonfly/issues/1775))
-
 
 <a name="v2.0.7-rc.0"></a>
 ## [v2.0.7-rc.0] - 2022-10-18
@@ -8308,7 +8402,6 @@
 
 ### Fix
 - add fallback registry mirror in gen-containerd-host.sh ([#1774](https://github.com/dragonflyoss/dragonfly/issues/1774))
-
 
 <a name="v2.0.7-beta.7"></a>
 ## [v2.0.7-beta.7] - 2022-10-17
@@ -8331,7 +8424,6 @@
 - scheduler registers task ([#1766](https://github.com/dragonflyoss/dragonfly/issues/1766))
 - obs of objectstorage pkg ([#1762](https://github.com/dragonflyoss/dragonfly/issues/1762))
 
-
 <a name="v2.0.7-beta.6"></a>
 ## [v2.0.7-beta.6] - 2022-10-13
 ### Chore
@@ -8352,7 +8444,6 @@
 - task state is TaskStateRunning can be registered ([#1751](https://github.com/dragonflyoss/dragonfly/issues/1751))
 - gin logger rotation ([#1749](https://github.com/dragonflyoss/dragonfly/issues/1749))
 
-
 <a name="v2.0.7-beta.5"></a>
 ## [v2.0.7-beta.5] - 2022-10-10
 ### Chore
@@ -8368,7 +8459,6 @@
 
 ### Fix
 - backsource temporary error judgement ([#1726](https://github.com/dragonflyoss/dragonfly/issues/1726))
-
 
 <a name="v2.0.7-beta.4"></a>
 ## [v2.0.7-beta.4] - 2022-10-09
@@ -8394,7 +8484,6 @@
 ### Refactor
 - idgen pkg ([#1715](https://github.com/dragonflyoss/dragonfly/issues/1715))
 
-
 <a name="v2.0.7-beta.3"></a>
 ## [v2.0.7-beta.3] - 2022-09-29
 ### Chore
@@ -8418,7 +8507,6 @@
 - remove test main ([#1710](https://github.com/dragonflyoss/dragonfly/issues/1710))
 - add test for daemon rpcserver ([#1704](https://github.com/dragonflyoss/dragonfly/issues/1704))
 
-
 <a name="v2.0.7-beta.2"></a>
 ## [v2.0.7-beta.2] - 2022-09-26
 ### Chore
@@ -8432,7 +8520,6 @@
 
 ### Refactor
 - manager and scheduler config ([#1701](https://github.com/dragonflyoss/dragonfly/issues/1701))
-
 
 <a name="v2.0.7-beta.1"></a>
 ## [v2.0.7-beta.1] - 2022-09-22
@@ -8449,7 +8536,6 @@
 ### Refactor
 - listenIP and advertiseIP ([#1694](https://github.com/dragonflyoss/dragonfly/issues/1694))
 
-
 <a name="v2.0.7-beta.0"></a>
 ## [v2.0.7-beta.0] - 2022-09-20
 ### Chore
@@ -8464,7 +8550,6 @@
 - empty file e2e ([#1687](https://github.com/dragonflyoss/dragonfly/issues/1687))
 - support download empty file ([#1686](https://github.com/dragonflyoss/dragonfly/issues/1686))
 
-
 <a name="v2.0.7-alpha.5"></a>
 ## [v2.0.7-alpha.5] - 2022-09-15
 ### Chore
@@ -8477,13 +8562,11 @@
 ### Fix
 - manager redis config convert ([#1680](https://github.com/dragonflyoss/dragonfly/issues/1680))
 
-
 <a name="v2.0.7-alpha.4"></a>
 ## [v2.0.7-alpha.4] - 2022-09-09
 ### Feat
 - stop grpc client ([#1671](https://github.com/dragonflyoss/dragonfly/issues/1671))
 - change event DownloadFromBackToSource ([#1670](https://github.com/dragonflyoss/dragonfly/issues/1670))
-
 
 <a name="v2.0.7-alpha.3"></a>
 ## [v2.0.7-alpha.3] - 2022-09-08
@@ -8494,18 +8577,15 @@
 - dfget supports config file ([#1668](https://github.com/dragonflyoss/dragonfly/issues/1668))
 - split concurrent back source e2e ([#1666](https://github.com/dragonflyoss/dragonfly/issues/1666))
 
-
 <a name="v2.0.7-alpha.2"></a>
 ## [v2.0.7-alpha.2] - 2022-09-08
 ### Feat
 - support redis cluster ([#1667](https://github.com/dragonflyoss/dragonfly/issues/1667))
 
-
 <a name="v2.0.7-alpha.1"></a>
 ## [v2.0.7-alpha.1] - 2022-09-08
 ### Chore
 - add disable seed peer action ([#1653](https://github.com/dragonflyoss/dragonfly/issues/1653))
-
 
 <a name="v2.0.7-alpha.0"></a>
 ## [v2.0.7-alpha.0] - 2022-09-07
@@ -8519,7 +8599,6 @@
 
 ### Fix
 - task CanBackToSource func ([#1663](https://github.com/dragonflyoss/dragonfly/issues/1663))
-
 
 <a name="v2.0.6"></a>
 ## [v2.0.6] - 2022-09-06
@@ -8553,7 +8632,6 @@
 - manager embed assets ([#1642](https://github.com/dragonflyoss/dragonfly/issues/1642))
 - dfstore flags invalid ([#1641](https://github.com/dragonflyoss/dragonfly/issues/1641))
 
-
 <a name="v2.0.6-beta.3"></a>
 ## [v2.0.6-beta.3] - 2022-09-01
 ### Chore
@@ -8564,13 +8642,11 @@
 - add cert spec to security configuration ([#1621](https://github.com/dragonflyoss/dragonfly/issues/1621))
 - support mutate all proxy requests ([#1623](https://github.com/dragonflyoss/dragonfly/issues/1623))
 
-
 <a name="v2.0.6-beta.2"></a>
 ## [v2.0.6-beta.2] - 2022-08-31
 ### Feat
 - check whether scheduler is in the same cluster ([#1620](https://github.com/dragonflyoss/dragonfly/issues/1620))
 - manager add cert spec ([#1619](https://github.com/dragonflyoss/dragonfly/issues/1619))
-
 
 <a name="v2.0.6-beta.1"></a>
 ## [v2.0.6-beta.1] - 2022-08-31
@@ -8612,7 +8688,6 @@
 ### Refactor
 - dfpath for certify cache dir ([#1618](https://github.com/dragonflyoss/dragonfly/issues/1618))
 
-
 <a name="v2.0.6-beta.0"></a>
 ## [v2.0.6-beta.0] - 2022-08-19
 ### Feat
@@ -8620,7 +8695,6 @@
 - manager add certificate config ([#1583](https://github.com/dragonflyoss/dragonfly/issues/1583))
 - manager implements issue certificate grpc ([#1577](https://github.com/dragonflyoss/dragonfly/issues/1577))
 - dfdaemon add convert interceptor ([#1582](https://github.com/dragonflyoss/dragonfly/issues/1582))
-
 
 <a name="v2.0.6-alpha.3"></a>
 ## [v2.0.6-alpha.3] - 2022-08-18
@@ -8633,7 +8707,6 @@
 ### Refactor
 - dfnet package ([#1578](https://github.com/dragonflyoss/dragonfly/issues/1578))
 - dfdaemon client and remove rpc connection pool ([#1576](https://github.com/dragonflyoss/dragonfly/issues/1576))
-
 
 <a name="v2.0.6-alpha.2"></a>
 ## [v2.0.6-alpha.2] - 2022-08-17
@@ -8652,7 +8725,6 @@
 
 ### Fix
 - scheduler can not exit gracefully due to machinery fatal log ([#1573](https://github.com/dragonflyoss/dragonfly/issues/1573))
-
 
 <a name="v2.0.6-alpha.1"></a>
 ## [v2.0.6-alpha.1] - 2022-08-12
@@ -8684,7 +8756,6 @@
 ### Fix
 - scheduler and manager tracing ([#1551](https://github.com/dragonflyoss/dragonfly/issues/1551))
 - scheduler's MainParent func ([#1550](https://github.com/dragonflyoss/dragonfly/issues/1550))
-
 
 <a name="v2.0.6-alpha.0"></a>
 ## [v2.0.6-alpha.0] - 2022-08-04
@@ -8719,7 +8790,6 @@
 - wait first peer packet fail ([#1500](https://github.com/dragonflyoss/dragonfly/issues/1500))
 - one piece task sometimes backsource after succeed ([#1499](https://github.com/dragonflyoss/dragonfly/issues/1499))
 
-
 <a name="v2.0.5"></a>
 ## [v2.0.5] - 2022-08-04
 ### Chore
@@ -8738,7 +8808,6 @@
 ### Hotfix
 - peer with same host and manager embed assets ([#1528](https://github.com/dragonflyoss/dragonfly/issues/1528))
 
-
 <a name="v2.0.5-rc.0"></a>
 ## [v2.0.5-rc.0] - 2022-07-27
 ### Feat
@@ -8746,7 +8815,6 @@
 
 ### Fix
 - dfstore command-line tool name ([#1492](https://github.com/dragonflyoss/dragonfly/issues/1492))
-
 
 <a name="v2.0.5-beta.5"></a>
 ## [v2.0.5-beta.5] - 2022-07-26
@@ -8756,7 +8824,6 @@
 
 ### Refactor
 - set and dag with generics ([#1490](https://github.com/dragonflyoss/dragonfly/issues/1490))
-
 
 <a name="v2.0.5-beta.4"></a>
 ## [v2.0.5-beta.4] - 2022-07-25
@@ -8776,13 +8843,11 @@
 ### Test
 - find parent with ancestor ([#1482](https://github.com/dragonflyoss/dragonfly/issues/1482))
 
-
 <a name="v2.0.5-beta.3"></a>
 ## [v2.0.5-beta.3] - 2022-07-22
 ### Feat
 - rename steal peers to candidate peers ([#1476](https://github.com/dragonflyoss/dragonfly/issues/1476))
 - scheduler merge end of piece and piece from seed peer ([#1474](https://github.com/dragonflyoss/dragonfly/issues/1474))
-
 
 <a name="v2.0.5-beta.2"></a>
 ## [v2.0.5-beta.2] - 2022-07-21
@@ -8794,7 +8859,6 @@
 - upload_manager write header in time ([#1471](https://github.com/dragonflyoss/dragonfly/issues/1471))
 - infinite loop in peer.Ancestors() ([#1469](https://github.com/dragonflyoss/dragonfly/issues/1469))
 
-
 <a name="v2.0.5-beta.1"></a>
 ## [v2.0.5-beta.1] - 2022-07-18
 ### Feat
@@ -8803,7 +8867,6 @@
 
 ### Fix
 - upload_manager write header immediately when it is ready ([#1466](https://github.com/dragonflyoss/dragonfly/issues/1466))
-
 
 <a name="v2.0.5-beta.0"></a>
 ## [v2.0.5-beta.0] - 2022-07-14
@@ -8815,7 +8878,6 @@
 
 ### Fix
 - metrics reduces labels ([#1457](https://github.com/dragonflyoss/dragonfly/issues/1457))
-
 
 <a name="v2.0.5-alpha.3"></a>
 ## [v2.0.5-alpha.3] - 2022-07-12
@@ -8836,7 +8898,6 @@
 ### Refactor
 - rewrite math max and min with generics ([#1447](https://github.com/dragonflyoss/dragonfly/issues/1447))
 
-
 <a name="v2.0.5-alpha.2"></a>
 ## [v2.0.5-alpha.2] - 2022-07-07
 ### Chore
@@ -8845,7 +8906,6 @@
 ### Fix
 - release package name ([#1442](https://github.com/dragonflyoss/dragonfly/issues/1442))
 
-
 <a name="v2.0.5-alpha.1"></a>
 ## [v2.0.5-alpha.1] - 2022-07-07
 ### Feat
@@ -8853,7 +8913,6 @@
 - back source error detail ([#1437](https://github.com/dragonflyoss/dragonfly/issues/1437))
 - change local cache ttl ([#1436](https://github.com/dragonflyoss/dragonfly/issues/1436))
 - if service can not found fqdn, replace fqdn with hostname ([#1435](https://github.com/dragonflyoss/dragonfly/issues/1435))
-
 
 <a name="v2.0.5-alpha.0"></a>
 ## [v2.0.5-alpha.0] - 2022-07-05
@@ -8870,42 +8929,35 @@
 ### Fix
 - seed task metric panic ([#1427](https://github.com/dragonflyoss/dragonfly/issues/1427))
 
-
 <a name="v2.0.4"></a>
 ## [v2.0.4] - 2022-07-01
 ### Chore
 - release v2.0.4 ([#1425](https://github.com/dragonflyoss/dragonfly/issues/1425))
-
 
 <a name="v2.0.4-rc.3"></a>
 ## [v2.0.4-rc.3] - 2022-06-30
 ### Feat
 - dfstore closes writer ([#1424](https://github.com/dragonflyoss/dragonfly/issues/1424))
 
-
-<a name="v2.0.4-rc.2"></a>
-## [v2.0.4-rc.2] - 2022-06-30
-
 <a name="v2.0.4-rc.1"></a>
 ## [v2.0.4-rc.1] - 2022-06-30
+<a name="v2.0.4-rc.2"></a>
+## [v2.0.4-rc.2] - 2022-06-30
 ### Feat
 - use put object action ([#1422](https://github.com/dragonflyoss/dragonfly/issues/1422))
 - GetObjectInput add range field ([#1421](https://github.com/dragonflyoss/dragonfly/issues/1421))
 - rename client/clientutil to client/util ([#1420](https://github.com/dragonflyoss/dragonfly/issues/1420))
-
 
 <a name="v2.0.4-rc.0"></a>
 ## [v2.0.4-rc.0] - 2022-06-30
 ### Feat
 - rewrite interface{} to any ([#1419](https://github.com/dragonflyoss/dragonfly/issues/1419))
 
-
 <a name="v2.0.4-beta.2"></a>
 ## [v2.0.4-beta.2] - 2022-06-29
 ### Feat
 - update namely/protoc-all image version to 1.47_0 ([#1418](https://github.com/dragonflyoss/dragonfly/issues/1418))
 - update golang to 1.18.3 ([#1417](https://github.com/dragonflyoss/dragonfly/issues/1417))
-
 
 <a name="v2.0.4-beta.1"></a>
 ## [v2.0.4-beta.1] - 2022-06-28
@@ -8914,7 +8966,6 @@
 - add dfstore client interface ([#1415](https://github.com/dragonflyoss/dragonfly/issues/1415))
 - scheduler http status ([#1414](https://github.com/dragonflyoss/dragonfly/issues/1414))
 - enable configuration of the tls parameter for the mysql connection. i.e. tls=preferred ([#1300](https://github.com/dragonflyoss/dragonfly/issues/1300))
-
 
 <a name="v2.0.4-beta.0"></a>
 ## [v2.0.4-beta.0] - 2022-06-27
@@ -8936,7 +8987,6 @@
 ### Refactor
 - scheduler announce task ([#1407](https://github.com/dragonflyoss/dragonfly/issues/1407))
 - digest package ([#1403](https://github.com/dragonflyoss/dragonfly/issues/1403))
-
 
 <a name="v2.0.4-alpha.1"></a>
 ## [v2.0.4-alpha.1] - 2022-06-20
@@ -8962,7 +9012,6 @@
 ### Refactor
 - pkg util ([#1402](https://github.com/dragonflyoss/dragonfly/issues/1402))
 
-
 <a name="v2.0.4-alpha.0"></a>
 ## [v2.0.4-alpha.0] - 2022-06-14
 ### Chore
@@ -8979,7 +9028,6 @@
 ### Fix
 - dfget build error ([#1381](https://github.com/dragonflyoss/dragonfly/issues/1381))
 - preheat tack id ([#1375](https://github.com/dragonflyoss/dragonfly/issues/1375))
-
 
 <a name="v2.0.3"></a>
 ## [v2.0.3] - 2022-06-13
@@ -9007,12 +9055,10 @@
 - preheat with task id
 - add end time to seed piece
 
-
 <a name="v2.0.3-beta.9"></a>
 ## [v2.0.3-beta.9] - 2022-06-01
 ### Feat
 - update submodule
-
 
 <a name="v2.0.3-beta.8"></a>
 ## [v2.0.3-beta.8] - 2022-05-31
@@ -9030,7 +9076,6 @@
 ### Fix
 - register fail panic ([#1351](https://github.com/dragonflyoss/dragonfly/issues/1351))
 - find partial completed overflow ([#1346](https://github.com/dragonflyoss/dragonfly/issues/1346))
-
 
 <a name="v2.0.3-beta.7"></a>
 ## [v2.0.3-beta.7] - 2022-05-31
@@ -9125,7 +9170,6 @@
 - scheduler storage ([#1257](https://github.com/dragonflyoss/dragonfly/issues/1257))
 - AnnounceTask and StatTask ([#1254](https://github.com/dragonflyoss/dragonfly/issues/1254))
 
-
 <a name="v2.0.2"></a>
 ## [v2.0.2] - 2022-05-27
 ### Feat
@@ -9140,14 +9184,12 @@
 - client sync piece panic ([#1246](https://github.com/dragonflyoss/dragonfly/issues/1246))
 - client superfluous usage gc ([#1243](https://github.com/dragonflyoss/dragonfly/issues/1243))
 
-
 <a name="v2.0.3-beta.6"></a>
 ## [v2.0.3-beta.6] - 2022-05-26
 ### Feat
 - remove test
 - test
 - docker build with multi platforms
-
 
 <a name="v2.0.3-beta.5"></a>
 ## [v2.0.3-beta.5] - 2022-05-25
@@ -9158,7 +9200,6 @@
 - reuse seed peer id is not exist ([#1335](https://github.com/dragonflyoss/dragonfly/issues/1335))
 - reuse non-end range request ([#1333](https://github.com/dragonflyoss/dragonfly/issues/1333))
 - http range header validation ([#1334](https://github.com/dragonflyoss/dragonfly/issues/1334))
-
 
 <a name="v2.0.3-beta.4"></a>
 ## [v2.0.3-beta.4] - 2022-05-24
@@ -9205,7 +9246,6 @@
 - watchdog
 - close dfget back-to-souce ([#1317](https://github.com/dragonflyoss/dragonfly/issues/1317))
 
-
 <a name="v2.0.3-alpha.1"></a>
 ## [v2.0.3-alpha.1] - 2022-05-24
 ### Fix
@@ -9214,7 +9254,6 @@
 - reuse non-end range request ([#1333](https://github.com/dragonflyoss/dragonfly/issues/1333))
 - find partial completed overflow ([#1346](https://github.com/dragonflyoss/dragonfly/issues/1346))
 - http range header validation ([#1334](https://github.com/dragonflyoss/dragonfly/issues/1334))
-
 
 <a name="v2.0.3-beta.3"></a>
 ## [v2.0.3-beta.3] - 2022-05-17
@@ -9230,12 +9269,10 @@
 ### Refactor
 - scheduler grpc
 
-
 <a name="v2.0.3-beta.2"></a>
 ## [v2.0.3-beta.2] - 2022-05-16
 ### Feat
 - add seed peer logic ([#1302](https://github.com/dragonflyoss/dragonfly/issues/1302))
-
 
 <a name="v2.0.3-beta.1"></a>
 ## [v2.0.3-beta.1] - 2022-05-13
@@ -9259,7 +9296,6 @@
 - digest reader and unit tests ([#1305](https://github.com/dragonflyoss/dragonfly/issues/1305))
 - scheduler typo ([#1297](https://github.com/dragonflyoss/dragonfly/issues/1297))
 
-
 <a name="v2.0.3-beta.0"></a>
 ## [v2.0.3-beta.0] - 2022-05-06
 ### Chore
@@ -9282,7 +9318,6 @@
 
 ### Refactor
 - scheduler task SizeScope ([#1287](https://github.com/dragonflyoss/dragonfly/issues/1287))
-
 
 <a name="v2.0.3-alpha.0"></a>
 ## [v2.0.3-alpha.0] - 2022-04-24
@@ -9347,7 +9382,6 @@
 - scheduler storage ([#1257](https://github.com/dragonflyoss/dragonfly/issues/1257))
 - AnnounceTask and StatTask ([#1254](https://github.com/dragonflyoss/dragonfly/issues/1254))
 
-
 <a name="v2.0.2-rc.27"></a>
 ## [v2.0.2-rc.27] - 2022-03-29
 ### Chore
@@ -9367,7 +9401,6 @@
 
 ### Refactor
 - scheduler end and begin of piece ([#1189](https://github.com/dragonflyoss/dragonfly/issues/1189))
-
 
 <a name="v2.0.2-rc.26"></a>
 ## [v2.0.2-rc.26] - 2022-03-25
@@ -9581,7 +9614,6 @@
 - dump goroutine in e2e ([#980](https://github.com/dragonflyoss/dragonfly/issues/980))
 - idgen peer id ([#913](https://github.com/dragonflyoss/dragonfly/issues/913))
 
-
 <a name="v2.0.1"></a>
 ## [v2.0.1] - 2022-03-22
 ### Docs
@@ -9595,16 +9627,11 @@
 - small size task failed due to digest error ([#886](https://github.com/dragonflyoss/dragonfly/issues/886))
 - searcher log ([#878](https://github.com/dragonflyoss/dragonfly/issues/878))
 
-### Reverts
-- update fail register log
-
-
 <a name="v2.0.2-rc.25"></a>
 ## [v2.0.2-rc.25] - 2022-03-16
 ### Feat
 - scheduler add default biz tag ([#1164](https://github.com/dragonflyoss/dragonfly/issues/1164))
 - optimize proxy performance ([#1137](https://github.com/dragonflyoss/dragonfly/issues/1137))
-
 
 <a name="v2.0.2-rc.24"></a>
 ## [v2.0.2-rc.24] - 2022-03-15
@@ -9620,13 +9647,11 @@
 - cache expire interval ([#1160](https://github.com/dragonflyoss/dragonfly/issues/1160))
 - add scheduler constructSuccessPeerPacket case ([#1154](https://github.com/dragonflyoss/dragonfly/issues/1154))
 
-
 <a name="v2.0.2-rc.23"></a>
 ## [v2.0.2-rc.23] - 2022-03-11
 ### Feat
 - update git submodule ([#1153](https://github.com/dragonflyoss/dragonfly/issues/1153))
 - scheduler metrics add default value of biz tag ([#1151](https://github.com/dragonflyoss/dragonfly/issues/1151))
-
 
 <a name="v2.0.2-rc.22"></a>
 ## [v2.0.2-rc.22] - 2022-03-10
@@ -9643,7 +9668,6 @@
 ### Test
 - scheduler service handlePieceFail ([#1146](https://github.com/dragonflyoss/dragonfly/issues/1146))
 
-
 <a name="v2.0.2-rc.21"></a>
 ## [v2.0.2-rc.21] - 2022-03-08
 ### Feat
@@ -9653,12 +9677,10 @@
 ### Fix
 - docker-compose run with mac throw error ([#1134](https://github.com/dragonflyoss/dragonfly/issues/1134))
 
-
 <a name="v2.0.2-rc.20"></a>
 ## [v2.0.2-rc.20] - 2022-03-04
 ### Fix
 - wrong md5 sign in cdn ([#1126](https://github.com/dragonflyoss/dragonfly/issues/1126))
-
 
 <a name="v2.0.2-rc.19"></a>
 ## [v2.0.2-rc.19] - 2022-03-04
@@ -9672,7 +9694,6 @@
 
 ### Fix
 - docker-compose preheat pending ([#1124](https://github.com/dragonflyoss/dragonfly/issues/1124))
-
 
 <a name="v2.0.2-rc.18"></a>
 ## [v2.0.2-rc.18] - 2022-03-03
@@ -9689,7 +9710,6 @@
 
 ### Fix
 - scheduler piece cost time ([#1118](https://github.com/dragonflyoss/dragonfly/issues/1118))
-
 
 <a name="v2.0.2-rc.17"></a>
 ## [v2.0.2-rc.17] - 2022-03-02
@@ -9709,19 +9729,16 @@
 ### Fix
 - when peer state is PeerStateSucceeded, return size scope is small ([#1103](https://github.com/dragonflyoss/dragonfly/issues/1103))
 
+<a name="v2.0.2-rc.16"></a>
+## [v2.0.2-rc.16] - 2022-02-28
+### Feat
+- limit tree depth
 
 <a name="v2.0.2-rc.15"></a>
 ## [v2.0.2-rc.15] - 2022-02-28
 ### Feat
 - limit tree depth
-
-
-<a name="v2.0.2-rc.16"></a>
-## [v2.0.2-rc.16] - 2022-02-28
-### Feat
-- limit tree depth
 - update load limit ([#1097](https://github.com/dragonflyoss/dragonfly/issues/1097))
-
 
 <a name="v2.0.2-rc.14"></a>
 ## [v2.0.2-rc.14] - 2022-02-25
@@ -9731,16 +9748,13 @@
 ### Test
 - FilterParentCount ([#1094](https://github.com/dragonflyoss/dragonfly/issues/1094))
 
-
 <a name="v2.0.2-rc.13"></a>
 ## [v2.0.2-rc.13] - 2022-02-24
-
 <a name="v2.0.2-rc.12"></a>
 ## [v2.0.2-rc.12] - 2022-02-24
 ### Feat
 - add cdn addresses log ([#1091](https://github.com/dragonflyoss/dragonfly/issues/1091))
 - scheduler add limit count of filter parent func ([#1090](https://github.com/dragonflyoss/dragonfly/issues/1090))
-
 
 <a name="v2.0.2-rc.11"></a>
 ## [v2.0.2-rc.11] - 2022-02-23
@@ -9751,7 +9765,6 @@
 
 ### Fix
 - delete peer's parent on PeerEventDownloadSucceeded event ([#1085](https://github.com/dragonflyoss/dragonfly/issues/1085))
-
 
 <a name="v2.0.2-rc.10"></a>
 ## [v2.0.2-rc.10] - 2022-02-22
@@ -9764,7 +9777,6 @@
 ### Test
 - scheduler handle failed piece ([#1084](https://github.com/dragonflyoss/dragonfly/issues/1084))
 
-
 <a name="v2.0.2-rc.9"></a>
 ## [v2.0.2-rc.9] - 2022-02-17
 ### Feat
@@ -9772,7 +9784,6 @@
 
 ### Fix
 - pull request template typo ([#1080](https://github.com/dragonflyoss/dragonfly/issues/1080))
-
 
 <a name="v2.0.2-rc.8"></a>
 ## [v2.0.2-rc.8] - 2022-02-17
@@ -9786,7 +9797,6 @@
 - scheduler blocks cdn ([#1079](https://github.com/dragonflyoss/dragonfly/issues/1079))
 - job trigger cdn by resource ([#1076](https://github.com/dragonflyoss/dragonfly/issues/1076))
 
-
 <a name="v2.0.2-rc.7"></a>
 ## [v2.0.2-rc.7] - 2022-02-15
 ### Feat
@@ -9795,12 +9805,10 @@
 ### Fix
 - when cdn download failed, scheduler should set cdn peer state PeerStateFailed ([#1067](https://github.com/dragonflyoss/dragonfly/issues/1067))
 
-
-<a name="v2.0.2-rc.6"></a>
-## [v2.0.2-rc.6] - 2022-02-14
-
 <a name="v2.0.2-rc.5"></a>
 ## [v2.0.2-rc.5] - 2022-02-14
+<a name="v2.0.2-rc.6"></a>
+## [v2.0.2-rc.6] - 2022-02-14
 ### Chore
 - enable range feature gate in e2e ([#1059](https://github.com/dragonflyoss/dragonfly/issues/1059))
 - add content length for fast stream peer task ([#1061](https://github.com/dragonflyoss/dragonfly/issues/1061))
@@ -9820,7 +9828,6 @@
 - evaluate peer's parent ([#1064](https://github.com/dragonflyoss/dragonfly/issues/1064))
 - scheduler download tiny file error ([#1052](https://github.com/dragonflyoss/dragonfly/issues/1052))
 
-
 <a name="v2.0.2-rc.4"></a>
 ## [v2.0.2-rc.4] - 2022-01-29
 ### Feat
@@ -9831,7 +9838,6 @@
 ### Refactor
 - manager grpc server ([#1047](https://github.com/dragonflyoss/dragonfly/issues/1047))
 - scheduler grpc server ([#1046](https://github.com/dragonflyoss/dragonfly/issues/1046))
-
 
 <a name="v2.0.2-rc.3"></a>
 ## [v2.0.2-rc.3] - 2022-01-25
@@ -9852,7 +9858,6 @@
 ### Refactor
 - docker workflows ([#1039](https://github.com/dragonflyoss/dragonfly/issues/1039))
 
-
 <a name="v2.0.2-rc.2"></a>
 ## [v2.0.2-rc.2] - 2022-01-21
 ### Chore
@@ -9867,24 +9872,20 @@
 ### Feature
 - change log level in-flight ([#1023](https://github.com/dragonflyoss/dragonfly/issues/1023))
 
-
 <a name="v2.0.2-rc.1"></a>
 ## [v2.0.2-rc.1] - 2022-01-20
 ### Feat
 - change compatibility version to v2.0.2-rc.0 ([#1017](https://github.com/dragonflyoss/dragonfly/issues/1017))
-
 
 <a name="v2.0.2-rc.0"></a>
 ## [v2.0.2-rc.0] - 2022-01-20
 ### Chore
 - register to scheduler after updated running tasks ([#1016](https://github.com/dragonflyoss/dragonfly/issues/1016))
 
-
 <a name="v2.0.2-beta.6"></a>
 ## [v2.0.2-beta.6] - 2022-01-20
 ### Feat
 - when cdn peer is failed, peer should be back-to-source ([#1005](https://github.com/dragonflyoss/dragonfly/issues/1005))
-
 
 <a name="v2.0.2-beta.5"></a>
 ## [v2.0.2-beta.5] - 2022-01-20
@@ -9895,7 +9896,6 @@
 ### Test
 - callback
 
-
 <a name="v2.0.2-beta.4"></a>
 ## [v2.0.2-beta.4] - 2022-01-20
 ### Feat
@@ -9903,7 +9903,6 @@
 
 ### Test
 - trigger cdn task
-
 
 <a name="v2.0.2-beta.3"></a>
 ## [v2.0.2-beta.3] - 2022-01-20
@@ -9925,7 +9924,6 @@
 - calculate piece MD5 sign when last piece download ([#1006](https://github.com/dragonflyoss/dragonfly/issues/1006))
 - register task with size scope ([#1003](https://github.com/dragonflyoss/dragonfly/issues/1003))
 - when scheduler is not available, replace the scheduler client ([#999](https://github.com/dragonflyoss/dragonfly/issues/999))
-
 
 <a name="v2.0.2-beta.2"></a>
 ## [v2.0.2-beta.2] - 2022-01-14
@@ -9949,7 +9947,6 @@
 ### Test
 - callback
 
-
 <a name="v2.0.2-beta.1"></a>
 ## [v2.0.2-beta.1] - 2022-01-12
 ### Feat
@@ -9961,7 +9958,6 @@
 
 ### Fix
 - scheduler config typo ([#983](https://github.com/dragonflyoss/dragonfly/issues/983))
-
 
 <a name="v2.0.2-beta.0"></a>
 ## [v2.0.2-beta.0] - 2022-01-12
@@ -9975,12 +9971,10 @@
 ### Test
 - dump goroutine in e2e ([#980](https://github.com/dragonflyoss/dragonfly/issues/980))
 
-
 <a name="v2.0.2-alpha.8"></a>
 ## [v2.0.2-alpha.8] - 2022-01-04
 ### Chore
 - change docker.pkg.github.com to ghcr.io
-
 
 <a name="v2.0.2-alpha.7"></a>
 ## [v2.0.2-alpha.7] - 2021-12-31
@@ -10011,7 +10005,6 @@
 - not handle base.Code_SchedTaskStatusError in client ([#938](https://github.com/dragonflyoss/dragonfly/issues/938))
 - infinitely get pieces when piece num is invalid ([#926](https://github.com/dragonflyoss/dragonfly/issues/926))
 
-
 <a name="v2.0.2-alpha.6"></a>
 ## [v2.0.2-alpha.6] - 2021-12-15
 ### Feat
@@ -10021,7 +10014,6 @@
 ### Refactor
 - scheduler register task ([#924](https://github.com/dragonflyoss/dragonfly/issues/924))
 
-
 <a name="v2.0.2-alpha.5"></a>
 ## [v2.0.2-alpha.5] - 2021-12-13
 ### Docs
@@ -10029,7 +10021,6 @@
 
 ### Fix
 - plugin dir is empty ([#922](https://github.com/dragonflyoss/dragonfly/issues/922))
-
 
 <a name="v2.0.2-alpha.4"></a>
 ## [v2.0.2-alpha.4] - 2021-12-13
@@ -10051,7 +10042,6 @@
 ### Test
 - idgen peer id ([#913](https://github.com/dragonflyoss/dragonfly/issues/913))
 
-
 <a name="v2.0.2-alpha.3"></a>
 ## [v2.0.2-alpha.3] - 2021-12-09
 ### Feat
@@ -10059,7 +10049,6 @@
 
 ### Fix
 - total pieces not set when back source ([#908](https://github.com/dragonflyoss/dragonfly/issues/908))
-
 
 <a name="v2.0.2-alpha.2"></a>
 ## [v2.0.2-alpha.2] - 2021-12-09
@@ -10075,12 +10064,10 @@
 ### Fix
 - mismatch digest peer task did not mark invalid ([#903](https://github.com/dragonflyoss/dragonfly/issues/903))
 
-
 <a name="v2.0.2-alpha.1"></a>
 ## [v2.0.2-alpha.1] - 2021-12-08
 ### Fix
 - dfget dfpath ([#901](https://github.com/dragonflyoss/dragonfly/issues/901))
-
 
 <a name="v2.0.2-alpha.0"></a>
 ## [v2.0.2-alpha.0] - 2021-12-08
@@ -10117,7 +10104,6 @@
 ### Refactor
 - dfpath pkg ([#879](https://github.com/dragonflyoss/dragonfly/issues/879))
 
-
 <a name="v2.0.1-rc.7"></a>
 ## [v2.0.1-rc.7] - 2021-12-02
 ### Docs
@@ -10130,36 +10116,30 @@
 ### Fix
 - file peer task back source digest not match ([#849](https://github.com/dragonflyoss/dragonfly/issues/849))
 
-
 <a name="v2.0.1-rc.6"></a>
 ## [v2.0.1-rc.6] - 2021-12-01
 ### Feat
 - get scheduler list with advertise ip ([#848](https://github.com/dragonflyoss/dragonfly/issues/848))
-
 
 <a name="v2.0.1-rc.5"></a>
 ## [v2.0.1-rc.5] - 2021-12-01
 ### Feat
 - support mutli manager addrs ([#846](https://github.com/dragonflyoss/dragonfly/issues/846))
 
-
 <a name="v2.0.1-rc.4"></a>
 ## [v2.0.1-rc.4] - 2021-12-01
 ### Feat
 - searcher plugin change return params ([#844](https://github.com/dragonflyoss/dragonfly/issues/844))
-
 
 <a name="v2.0.1-rc.3"></a>
 ## [v2.0.1-rc.3] - 2021-12-01
 ### Feat
 - searcher plugin change return params
 
-
 <a name="v2.0.1-rc.2"></a>
 ## [v2.0.1-rc.2] - 2021-12-01
 ### Feat
 - plugin log ([#843](https://github.com/dragonflyoss/dragonfly/issues/843))
-
 
 <a name="v2.0.1-rc.1"></a>
 ## [v2.0.1-rc.1] - 2021-11-30
@@ -10168,12 +10148,10 @@
 - add context for FindSchedulerCluster ([#841](https://github.com/dragonflyoss/dragonfly/issues/841))
 - add application cdn clusters field ([#840](https://github.com/dragonflyoss/dragonfly/issues/840))
 
-
 <a name="v2.0.1-rc.0"></a>
 ## [v2.0.1-rc.0] - 2021-11-30
 ### Feat
 - update console submodule ([#838](https://github.com/dragonflyoss/dragonfly/issues/838))
-
 
 <a name="v2.0.1-beta.6"></a>
 ## [v2.0.1-beta.6] - 2021-11-29
@@ -10186,7 +10164,6 @@
 - update manager image ([#831](https://github.com/dragonflyoss/dragonfly/issues/831))
 - update helm charts version ([#824](https://github.com/dragonflyoss/dragonfly/issues/824))
 
-
 <a name="v2.0.1-beta.5"></a>
 ## [v2.0.1-beta.5] - 2021-11-24
 ### Docs
@@ -10196,7 +10173,6 @@
 - add package reachable ([#822](https://github.com/dragonflyoss/dragonfly/issues/822))
 - support list plugin ([#819](https://github.com/dragonflyoss/dragonfly/issues/819))
 - scheduler and cdn report fqdn to manager ([#818](https://github.com/dragonflyoss/dragonfly/issues/818))
-
 
 <a name="v2.0.1-beta.4"></a>
 ## [v2.0.1-beta.4] - 2021-11-22
@@ -10208,7 +10184,6 @@
 
 ### Fix
 - source plugin not loaded ([#811](https://github.com/dragonflyoss/dragonfly/issues/811))
-
 
 <a name="v2.0.1-beta.3"></a>
 ## [v2.0.1-beta.3] - 2021-11-19
@@ -10223,7 +10198,6 @@
 ### Refactor
 - scheduler evaluator ([#805](https://github.com/dragonflyoss/dragonfly/issues/805))
 
-
 <a name="v2.0.1-beta.2"></a>
 ## [v2.0.1-beta.2] - 2021-11-15
 ### Chore
@@ -10237,18 +10211,15 @@
 ### Test
 - preheat image ([#794](https://github.com/dragonflyoss/dragonfly/issues/794))
 
-
 <a name="v2.0.1-beta.1"></a>
 ## [v2.0.1-beta.1] - 2021-11-10
 ### Feat
 - calculate piece metadata digest ([#787](https://github.com/dragonflyoss/dragonfly/issues/787))
 
-
 <a name="v2.0.1-alpha.10"></a>
 ## [v2.0.1-alpha.10] - 2021-11-09
 ### Feat
 - preheat skip certificate validation ([#786](https://github.com/dragonflyoss/dragonfly/issues/786))
-
 
 <a name="v2.0.1-alpha.9"></a>
 ## [v2.0.1-alpha.9] - 2021-11-09
@@ -10271,7 +10242,6 @@
 ### Test
 - scheduler supervisor ([#742](https://github.com/dragonflyoss/dragonfly/issues/742))
 
-
 <a name="v2.0.1-alpha.8"></a>
 ## [v2.0.1-alpha.8] - 2021-10-29
 ### Chore
@@ -10283,12 +10253,10 @@
 - add user list interface ([#771](https://github.com/dragonflyoss/dragonfly/issues/771))
 - clear hashcircler and maputils package ([#768](https://github.com/dragonflyoss/dragonfly/issues/768))
 
-
 <a name="v2.0.1-alpha.7"></a>
 ## [v2.0.1-alpha.7] - 2021-10-28
 ### Fix
 - add peer to task failed because InnerBucketMaxLength is small ([#765](https://github.com/dragonflyoss/dragonfly/issues/765))
-
 
 <a name="v2.0.1-alpha.6"></a>
 ## [v2.0.1-alpha.6] - 2021-10-28
@@ -10302,12 +10270,10 @@
 ### Fix
 - back source weight ([#762](https://github.com/dragonflyoss/dragonfly/issues/762))
 
-
 <a name="v2.0.1-alpha.5"></a>
 ## [v2.0.1-alpha.5] - 2021-10-27
 ### Feat
 - scheduler channel blocking ([#756](https://github.com/dragonflyoss/dragonfly/issues/756))
-
 
 <a name="v2.0.1-alpha.4"></a>
 ## [v2.0.1-alpha.4] - 2021-10-26
@@ -10329,12 +10295,10 @@
 ### Fix
 - client load ([#753](https://github.com/dragonflyoss/dragonfly/issues/753))
 
-
 <a name="v2.0.1-alpha.3"></a>
 ## [v2.0.1-alpha.3] - 2021-10-20
 ### Feat
 - add job logger ([#740](https://github.com/dragonflyoss/dragonfly/issues/740))
-
 
 <a name="v2.0.1-alpha.2"></a>
 ## [v2.0.1-alpha.2] - 2021-10-20
@@ -10344,7 +10308,6 @@
 - preheat cluster ([#731](https://github.com/dragonflyoss/dragonfly/issues/731))
 - nsswitch ([#737](https://github.com/dragonflyoss/dragonfly/issues/737))
 - export e2e logs ([#732](https://github.com/dragonflyoss/dragonfly/issues/732))
-
 
 <a name="v2.0.1-alpha.1"></a>
 ## [v2.0.1-alpha.1] - 2021-10-13
@@ -10368,7 +10331,6 @@
 - client panic ([#719](https://github.com/dragonflyoss/dragonfly/issues/719))
 - client goroutine and fd leak ([#713](https://github.com/dragonflyoss/dragonfly/issues/713))
 
-
 <a name="v2.0.1-alpha.0"></a>
 ## [v2.0.1-alpha.0] - 2021-09-29
 ### Chore
@@ -10388,7 +10350,6 @@
 
 ### Refactor
 - scheduler supervisor ([#655](https://github.com/dragonflyoss/dragonfly/issues/655))
-
 
 <a name="v2.0.1-a-rc2"></a>
 ## [v2.0.1-a-rc2] - 2021-09-23
@@ -10411,7 +10372,6 @@
 ### Fix
 - go library cve ([#666](https://github.com/dragonflyoss/dragonfly/issues/666))
 
-
 <a name="v2.0.1-a-rc1"></a>
 ## [v2.0.1-a-rc1] - 2021-09-13
 ### Chore
@@ -10419,7 +10379,6 @@
 - export set log level
 - add lucy-cl maintainer ([#645](https://github.com/dragonflyoss/dragonfly/issues/645))
 - makefile typo
-
 
 <a name="v2.0.0"></a>
 ## [v2.0.0] - 2021-09-09
@@ -10463,7 +10422,6 @@
 ### Test
 - preheat e2e ([#627](https://github.com/dragonflyoss/dragonfly/issues/627))
 
-
 <a name="v0.5.0"></a>
 ## [v0.5.0] - 2021-09-06
 ### Chore
@@ -10478,7 +10436,6 @@
 ### Fix
 - use string slice for header ([#601](https://github.com/dragonflyoss/dragonfly/issues/601))
 - preheat-e2e timeout ([#602](https://github.com/dragonflyoss/dragonfly/issues/602))
-
 
 <a name="v0.4.0"></a>
 ## [v0.4.0] - 2021-09-02
@@ -10504,7 +10461,6 @@
 ### Test
 - print merge commit ([#581](https://github.com/dragonflyoss/dragonfly/issues/581))
 
-
 <a name="v0.3.0"></a>
 ## [v0.3.0] - 2021-08-25
 ### Feat
@@ -10516,7 +10472,6 @@
 
 ### Fix
 - use getTask instead of taskStore.Get, for the error cause type ([#571](https://github.com/dragonflyoss/dragonfly/issues/571))
-
 
 <a name="v0.2.0"></a>
 ## [v0.2.0] - 2021-08-20
@@ -10554,7 +10509,6 @@
 
 ### Test
 - compare image commit ([#538](https://github.com/dragonflyoss/dragonfly/issues/538))
-
 
 <a name="v0.1.0"></a>
 ## v0.1.0 - 2021-08-12
@@ -10728,8 +10682,25 @@
 - manager config ([#392](https://github.com/dragonflyoss/dragonfly/issues/392))
 - idgen add digest ([#243](https://github.com/dragonflyoss/dragonfly/issues/243))
 
-
-[Unreleased]: https://github.com/dragonflyoss/dragonfly/compare/v2.4.4-rc.4...HEAD
+[Unreleased]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.5...HEAD
+[v2.5.5]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.5-rc.0...v2.5.5
+[v2.5.5-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.4...v2.5.5-rc.0
+[v2.5.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.4-rc.2...v2.5.4
+[v2.5.4-rc.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.4-rc.1...v2.5.4-rc.2
+[v2.5.4-rc.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.4-rc.0...v2.5.4-rc.1
+[v2.5.4-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.3...v2.5.4-rc.0
+[v2.5.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.3-rc.1...v2.5.3
+[v2.5.3-rc.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.3-rc.0...v2.5.3-rc.1
+[v2.5.3-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.2...v2.5.3-rc.0
+[v2.5.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.2-rc.4...v2.5.2
+[v2.5.2-rc.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.2-rc.3...v2.5.2-rc.4
+[v2.5.2-rc.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.2-rc.2...v2.5.2-rc.3
+[v2.5.2-rc.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.2-rc.1...v2.5.2-rc.2
+[v2.5.2-rc.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.2-rc.0...v2.5.2-rc.1
+[v2.5.2-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.1...v2.5.2-rc.0
+[v2.5.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.5.0...v2.5.1
+[v2.5.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.4.4...v2.5.0
+[v2.4.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.4.4-rc.4...v2.4.4
 [v2.4.4-rc.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.4.4-rc.3...v2.4.4-rc.4
 [v2.4.4-rc.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.4.4-rc.2...v2.4.4-rc.3
 [v2.4.4-rc.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.4.4-rc.1...v2.4.4-rc.2
@@ -10759,9 +10730,9 @@
 [v2.3.4-beta.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.3...v2.3.4-beta.0
 [v2.3.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.3-rc.1...v2.3.3
 [v2.3.3-rc.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.3-rc.0...v2.3.3-rc.1
-[v2.3.3-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.2.5...v2.3.3-rc.0
-[v2.2.5]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.2...v2.2.5
-[v2.3.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.1...v2.3.2
+[v2.3.3-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.2...v2.3.3-rc.0
+[v2.3.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.2.5...v2.3.2
+[v2.2.5]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.1...v2.2.5
 [v2.3.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.1-rc.4...v2.3.1
 [v2.3.1-rc.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.1-rc.3...v2.3.1-rc.4
 [v2.3.1-rc.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.3.1-rc.2...v2.3.1-rc.3
@@ -10809,9 +10780,9 @@
 [v2.1.52]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.51...v2.1.52
 [v2.1.51]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.50...v2.1.51
 [v2.1.50]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.49...v2.1.50
-[v2.1.49]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.47...v2.1.49
-[v2.1.47]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.48...v2.1.47
-[v2.1.48]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.46...v2.1.48
+[v2.1.49]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.48...v2.1.49
+[v2.1.48]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.47...v2.1.48
+[v2.1.47]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.46...v2.1.47
 [v2.1.46]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.45...v2.1.46
 [v2.1.45]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.44...v2.1.45
 [v2.1.44]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.43...v2.1.44
@@ -10844,9 +10815,9 @@
 [v2.1.18]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.17...v2.1.18
 [v2.1.17]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.16...v2.1.17
 [v2.1.16]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.14...v2.1.16
-[v2.1.14]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.15...v2.1.14
-[v2.1.15]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.13...v2.1.15
-[v2.1.13]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.12...v2.1.13
+[v2.1.14]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.13...v2.1.14
+[v2.1.13]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.15...v2.1.13
+[v2.1.15]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.12...v2.1.15
 [v2.1.12]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.11...v2.1.12
 [v2.1.11]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.10...v2.1.11
 [v2.1.10]: https://github.com/dragonflyoss/dragonfly/compare/v2.1.9...v2.1.10
@@ -10948,9 +10919,9 @@
 [v2.0.5-alpha.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.5-alpha.0...v2.0.5-alpha.1
 [v2.0.5-alpha.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4...v2.0.5-alpha.0
 [v2.0.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.3...v2.0.4
-[v2.0.4-rc.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.2...v2.0.4-rc.3
-[v2.0.4-rc.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.1...v2.0.4-rc.2
-[v2.0.4-rc.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.0...v2.0.4-rc.1
+[v2.0.4-rc.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.1...v2.0.4-rc.3
+[v2.0.4-rc.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.2...v2.0.4-rc.1
+[v2.0.4-rc.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-rc.0...v2.0.4-rc.2
 [v2.0.4-rc.0]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-beta.2...v2.0.4-rc.0
 [v2.0.4-beta.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-beta.1...v2.0.4-beta.2
 [v2.0.4-beta.1]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.4-beta.0...v2.0.4-beta.1
@@ -10982,9 +10953,9 @@
 [v2.0.2-rc.20]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.19...v2.0.2-rc.20
 [v2.0.2-rc.19]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.18...v2.0.2-rc.19
 [v2.0.2-rc.18]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.17...v2.0.2-rc.18
-[v2.0.2-rc.17]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.15...v2.0.2-rc.17
-[v2.0.2-rc.15]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.16...v2.0.2-rc.15
-[v2.0.2-rc.16]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.14...v2.0.2-rc.16
+[v2.0.2-rc.17]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.16...v2.0.2-rc.17
+[v2.0.2-rc.16]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.15...v2.0.2-rc.16
+[v2.0.2-rc.15]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.14...v2.0.2-rc.15
 [v2.0.2-rc.14]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.13...v2.0.2-rc.14
 [v2.0.2-rc.13]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.12...v2.0.2-rc.13
 [v2.0.2-rc.12]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.11...v2.0.2-rc.12
@@ -10992,9 +10963,9 @@
 [v2.0.2-rc.10]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.9...v2.0.2-rc.10
 [v2.0.2-rc.9]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.8...v2.0.2-rc.9
 [v2.0.2-rc.8]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.7...v2.0.2-rc.8
-[v2.0.2-rc.7]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.6...v2.0.2-rc.7
-[v2.0.2-rc.6]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.5...v2.0.2-rc.6
-[v2.0.2-rc.5]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.4...v2.0.2-rc.5
+[v2.0.2-rc.7]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.5...v2.0.2-rc.7
+[v2.0.2-rc.5]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.6...v2.0.2-rc.5
+[v2.0.2-rc.6]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.4...v2.0.2-rc.6
 [v2.0.2-rc.4]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.3...v2.0.2-rc.4
 [v2.0.2-rc.3]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.2...v2.0.2-rc.3
 [v2.0.2-rc.2]: https://github.com/dragonflyoss/dragonfly/compare/v2.0.2-rc.1...v2.0.2-rc.2
