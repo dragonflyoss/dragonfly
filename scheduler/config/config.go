@@ -140,6 +140,14 @@ type SchedulerConfig struct {
 	// RetryInterval is scheduling interval.
 	RetryInterval time.Duration `yaml:"retryInterval" mapstructure:"retryInterval"`
 
+	// ParentFailureThreshold is the number of consecutive upload failures after which a host
+	// is temporarily excluded from candidate parents. Set to 0 to disable.
+	ParentFailureThreshold int `yaml:"parentFailureThreshold" mapstructure:"parentFailureThreshold"`
+
+	// ParentCooldown is the duration a host stays excluded from candidate parents after
+	// reaching ParentFailureThreshold consecutive upload failures.
+	ParentCooldown time.Duration `yaml:"parentCooldown" mapstructure:"parentCooldown"`
+
 	// GC configuration.
 	GC GCConfig `yaml:"gc" mapstructure:"gc"`
 }
@@ -383,6 +391,8 @@ func New() *Config {
 			RetryBackToSourceLimit: DefaultSchedulerRetryBackToSourceLimit,
 			RetryLimit:             DefaultSchedulerRetryLimit,
 			RetryInterval:          DefaultSchedulerRetryInterval,
+			ParentFailureThreshold: DefaultSchedulerParentFailureThreshold,
+			ParentCooldown:         DefaultSchedulerParentCooldown,
 			GC: GCConfig{
 				PieceDownloadTimeout: DefaultSchedulerPieceDownloadTimeout,
 				PeerGCInterval:       DefaultSchedulerPeerGCInterval,
@@ -497,6 +507,14 @@ func (cfg *Config) Validate() error {
 
 	if cfg.Scheduler.RetryInterval <= 0 {
 		return errors.New("scheduler requires parameter retryInterval")
+	}
+
+	if cfg.Scheduler.ParentFailureThreshold < 0 {
+		return errors.New("scheduler requires parameter parentFailureThreshold to be non-negative")
+	}
+
+	if cfg.Scheduler.ParentFailureThreshold > 0 && cfg.Scheduler.ParentCooldown <= 0 {
+		return errors.New("scheduler requires parameter parentCooldown")
 	}
 
 	if cfg.Scheduler.GC.PieceDownloadTimeout <= 0 {

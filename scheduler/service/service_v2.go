@@ -2014,6 +2014,7 @@ func (v *V2) handleDownloadPieceFinishedRequest(peerID string, req *schedulerv2.
 	if loadedParent {
 		parent.UpdatedAt.Store(time.Now())
 		parent.Host.UpdatedAt.Store(time.Now())
+		parent.Host.ResetUploadFailures()
 	}
 
 	// Handle task with piece finished request.
@@ -2105,7 +2106,7 @@ func (v *V2) handleDownloadPieceFailedRequest(_ context.Context, peerID string, 
 		peer.UpdatedAt.Store(time.Now())
 		peer.BlockParents.Add(req.GetParentId())
 		if parent, loaded := v.resource.PeerManager().Load(req.GetParentId()); loaded {
-			parent.Host.UploadFailedCount.Add(1)
+			parent.Host.RecordUploadFailure()
 		}
 
 		// Handle task with piece temporary failed request.

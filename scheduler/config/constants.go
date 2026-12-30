@@ -91,6 +91,14 @@ const (
 	// DefaultSchedulerRetryInterval is default retry interval for scheduler.
 	DefaultSchedulerRetryInterval = 500 * time.Millisecond
 
+	// DefaultSchedulerParentFailureThreshold is the default number of consecutive upload
+	// failures after which a host is temporarily excluded from candidate parents.
+	DefaultSchedulerParentFailureThreshold = 3
+
+	// DefaultSchedulerParentCooldown is the default duration a host stays excluded from
+	// candidate parents after reaching the consecutive upload failure threshold.
+	DefaultSchedulerParentCooldown = 2 * time.Minute
+
 	// DefaultSchedulerPieceDownloadTimeout is default timeout of downloading piece.
 	DefaultSchedulerPieceDownloadTimeout = 30 * time.Minute
 

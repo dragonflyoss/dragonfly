@@ -2466,3 +2466,78 @@ func TestScheduling_FindCandidatePersistentCacheParents(t *testing.T) {
 		})
 	}
 }
+
+func TestScheduling_FilterCandidateParentsUploadCooldown(t *testing.T) {
+	newFixture := func(t *testing.T, cfg *config.SchedulerConfig) (*scheduling, *standard.Peer, *standard.Peer) {
+		ctl := gomock.NewController(t)
+		t.Cleanup(ctl.Finish)
+
+		persistentResource := persistent.NewMockResource(ctl)
+		persistentCacheResource := persistentcache.NewMockResource(ctl)
+		dynconfig := configmocks.NewMockDynconfigInterface(ctl)
+		dynconfig.EXPECT().GetSchedulerClusterConfig().Return(types.SchedulerClusterConfig{}, errors.New("foo")).AnyTimes()
+
+		childHost := standard.NewHost(
+			mockRawHost.ID, mockRawHost.IP, mockRawHost.Name, mockRawHost.Hostname,
+			mockRawHost.Port, mockRawHost.DownloadPort, mockRawHost.ProxyPort, mockRawHost.Type)
+		parentHost := standard.NewHost(
+			"parent-host-id", "127.0.0.2", "parent-host", "parent-host",
+			8000, 8001, 8002, pkgtypes.HostTypeNormal)
+		task := standard.NewTask(mockTaskID, mockTaskURL, mockTaskTag, mockTaskApplication, commonv2.TaskType_STANDARD, mockTaskFilteredQueryParams, mockTaskHeader, mockTaskBackToSourceLimit, standard.WithDigest(mockTaskDigest))
+		peer := standard.NewPeer(mockPeerID, task, childHost)
+		parent := standard.NewPeer("parent-peer-id", task, parentHost)
+		task.StorePeer(peer)
+		task.StorePeer(parent)
+		parent.FSM.SetState(standard.PeerStateSucceeded)
+
+		s := New(cfg, persistentResource, persistentCacheResource, dynconfig, mockPluginDir).(*scheduling)
+		return s, peer, parent
+	}
+
+	cfg := *mockSchedulerConfig
+	cfg.ParentFailureThreshold = 3
+	cfg.ParentCooldown = time.Minute
+
+	t.Run("healthy host is selected", func(t *testing.T) {
+		s, peer, parent := newFixture(t, &cfg)
+		parents := s.filterCandidateParents(peer, set.NewSafeSet[string]())
+		assert.Len(t, parents, 1)
+		assert.Equal(t, parent.ID, parents[0].ID)
+	})
+
+	t.Run("host at failure threshold is excluded during cooldown", func(t *testing.T) {
+		s, peer, parent := newFixture(t, &cfg)
+		for range 3 {
+			parent.Host.RecordUploadFailure()
+		}
+		assert.Empty(t, s.filterCandidateParents(peer, set.NewSafeSet[string]()))
+	})
+
+	t.Run("host becomes eligible again after cooldown", func(t *testing.T) {
+		s, peer, parent := newFixture(t, &cfg)
+		for range 3 {
+			parent.Host.RecordUploadFailure()
+		}
+		parent.Host.LastUploadFailedAt.Store(time.Now().Add(-2 * time.Minute))
+		assert.Len(t, s.filterCandidateParents(peer, set.NewSafeSet[string]()), 1)
+	})
+
+	t.Run("successful upload resets failures", func(t *testing.T) {
+		s, peer, parent := newFixture(t, &cfg)
+		for range 3 {
+			parent.Host.RecordUploadFailure()
+		}
+		parent.Host.ResetUploadFailures()
+		assert.Len(t, s.filterCandidateParents(peer, set.NewSafeSet[string]()), 1)
+	})
+
+	t.Run("zero threshold disables cooldown", func(t *testing.T) {
+		disabledCfg := cfg
+		disabledCfg.ParentFailureThreshold = 0
+		s, peer, parent := newFixture(t, &disabledCfg)
+		for range 5 {
+			parent.Host.RecordUploadFailure()
+		}
+		assert.Len(t, s.filterCandidateParents(peer, set.NewSafeSet[string]()), 1)
+	})
+}

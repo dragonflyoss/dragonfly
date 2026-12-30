@@ -226,8 +226,12 @@ type Host struct {
 	// UploadCount is total upload count.
 	UploadCount *atomic.Int64
 
-	// UploadFailedCount is upload failed count.
+	// UploadFailedCount is the number of consecutive upload failures served by this host.
+	// It is reset to zero when a piece is successfully downloaded from this host.
 	UploadFailedCount *atomic.Int64
+
+	// LastUploadFailedAt is the time of the most recent upload failure served by this host.
+	LastUploadFailedAt *pkgatomic.Time
 
 	// ConcurrentRegisterCount tracks active peer registration requests.
 	ConcurrentRegisterCount *atomic.Int32
@@ -427,6 +431,7 @@ func NewHost(
 		ConcurrentUploadCount:      new(atomic.Int32),
 		UploadCount:                new(atomic.Int64),
 		UploadFailedCount:          new(atomic.Int64),
+		LastUploadFailedAt:         pkgatomic.NewTime(time.Time{}),
 		ConcurrentRegisterCount:    new(atomic.Int32),
 		Peers:                      &sync.Map{},
 		PeerCount:                  new(atomic.Int32),
@@ -493,4 +498,36 @@ func (h *Host) FreeUploadCount() int32 {
 // IsSeedPeer return whether the host is seed peer.
 func (h *Host) IsSeedPeer() bool {
 	return h.Type != types.HostTypeNormal
+}
+
+// RecordUploadFailure records a failed upload served by this host.
+func (h *Host) RecordUploadFailure() {
+	h.UploadFailedCount.Add(1)
+	h.LastUploadFailedAt.Store(time.Now())
+}
+
+// ResetUploadFailures clears the consecutive upload failure count after a
+// piece is successfully downloaded from this host.
+func (h *Host) ResetUploadFailures() {
+	if h.UploadFailedCount.Load() > 0 {
+		h.UploadFailedCount.Store(0)
+	}
+}
+
+// IsUploadCoolingDown reports whether this host reached failureThreshold
+// consecutive upload failures and is still within cooldown since the most
+// recent failure. Once cooldown elapses the host becomes eligible again
+// (half-open): a success resets the counter, while another failure
+// immediately re-enters cooldown.
+func (h *Host) IsUploadCoolingDown(failureThreshold int, cooldown time.Duration) bool {
+	if failureThreshold <= 0 || cooldown <= 0 {
+		return false
+	}
+
+	if h.UploadFailedCount.Load() < int64(failureThreshold) {
+		return false
+	}
+
+	lastFailedAt := h.LastUploadFailedAt.Load()
+	return !lastFailedAt.IsZero() && time.Since(lastFailedAt) < cooldown
 }
