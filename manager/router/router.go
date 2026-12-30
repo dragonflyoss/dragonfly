@@ -17,7 +17,9 @@
 package router
 
 import (
+	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	casbin "github.com/casbin/casbin/v2"
@@ -43,9 +45,14 @@ import (
 // Init initializes the gin engine with all the routes and middleware.
 func Init(cfg *config.Config, logDir string, service service.Service, database *database.Database, enforcer *casbin.Enforcer,
 	limiter ratelimiter.JobRateLimiter, assets static.ServeFileSystem) (*gin.Engine, error) {
-	// Set mode.
-	if cfg.Server.LogLevel == "info" {
+	// Gin prints debug messages, such as every registered route, only at the debug log level.
+	if cfg.Server.LogLevel != "debug" {
 		gin.SetMode(gin.ReleaseMode)
+	}
+
+	// Send them through the logger instead of stdout.
+	gin.DebugPrintFunc = func(format string, values ...any) {
+		logger.GinLogger.Debug(strings.TrimSpace(fmt.Sprintf(format, values...)))
 	}
 
 	r := gin.New()
