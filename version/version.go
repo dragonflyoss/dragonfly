@@ -22,8 +22,8 @@ import (
 
 var (
 	Major      = "2"
-	Minor      = "5"
-	GitVersion = "v2.5.0"
+	Minor      = "6"
+	GitVersion = "v2.6.0"
 	GitCommit  = "unknown"
 	Platform   = osArch
 	BuildTime  = "unknown"
