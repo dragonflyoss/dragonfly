@@ -200,6 +200,16 @@ func startStatsView(port int) func() {
 	}
 }
 
+// setOtelErrorHandler routes OpenTelemetry SDK errors to the logger. Without a
+// handler the SDK reports them, a failed trace export for instance, through the
+// standard library logger, which bypasses the configured logger and prints
+// without a level.
+func setOtelErrorHandler() {
+	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
+		logger.Errorf("opentelemetry: %v", err)
+	}))
+}
+
 // initTracer creates a new trace provider instance and registers it as global trace provider.
 func initJaegerTracer(ctx context.Context, tracingConfig base.TracingConfig) (func(), error) {
 	var (
@@ -243,6 +253,8 @@ func initJaegerTracer(ctx context.Context, tracingConfig base.TracingConfig) (fu
 			semconv.ServiceNamespaceKey.String("dragonfly"),
 			semconv.ServiceVersionKey.String(version.GitVersion))),
 	)
+
+	setOtelErrorHandler()
 
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
 	otel.SetTracerProvider(provider)
