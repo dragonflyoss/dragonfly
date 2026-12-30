@@ -4260,6 +4260,8 @@ func TestServiceV2_handleDownloadPieceFinishedRequest(t *testing.T) {
 				)
 
 				assert := assert.New(t)
+				peer.Host.RecordUploadFailure()
+				peer.Host.RecordUploadFailure()
 				assert.NoError(svc.handleDownloadPieceFinishedRequest(peer.ID, req))
 
 				assert.Equal(uint(1), peer.FinishedPieces.Count())
@@ -4268,6 +4270,7 @@ func TestServiceV2_handleDownloadPieceFinishedRequest(t *testing.T) {
 				assert.NotEqual(0, peer.UpdatedAt.Load())
 				assert.NotEqual(0, peer.Task.UpdatedAt.Load())
 				assert.NotEqual(0, peer.Host.UpdatedAt.Load())
+				assert.Equal(int64(0), peer.Host.UploadFailedCount.Load())
 			},
 		},
 	}
@@ -4488,6 +4491,7 @@ func TestServiceV2_handleDownloadPieceFailedRequest(t *testing.T) {
 				assert.True(peer.BlockParents.Contains(req.GetParentId()))
 				assert.NotEqual(0, peer.Task.UpdatedAt.Load())
 				assert.Equal(int64(1), peer.Host.UploadFailedCount.Load())
+				assert.False(peer.Host.LastUploadFailedAt.Load().IsZero())
 			},
 		},
 	}

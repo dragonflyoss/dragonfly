@@ -522,6 +522,15 @@ func (s *scheduling) filterCandidateParents(peer *standard.Peer, blocklist set.S
 			continue
 		}
 
+		// Skip if candidate's host is cooling down after repeated upload failures,
+		// so a degraded host is not handed out to every new peer until each one
+		// times out on its own.
+		if s.config != nil && candidateParent.Host.IsUploadCoolingDown(s.config.ParentFailureThreshold, s.config.ParentCooldown) {
+			peer.Log.Infof("parent %s host %s is not selected because it is cooling down after %d consecutive upload failures",
+				candidateParent.ID, candidateParent.Host.ID, candidateParent.Host.UploadFailedCount.Load())
+			continue
+		}
+
 		// Skip if candidate shares the same host as the peer (avoids circular downloads).
 		if peer.Host.ID == candidateParent.Host.ID {
 			peer.Log.Debugf("parent %s host %s is the same as peer host", candidateParent.ID, candidateParent.Host.ID)

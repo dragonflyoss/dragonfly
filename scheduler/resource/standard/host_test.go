@@ -918,3 +918,43 @@ func TestHost_IsSeedPeer(t *testing.T) {
 		})
 	}
 }
+
+func TestHost_UploadCooldown(t *testing.T) {
+	assert := assert.New(t)
+	host := NewHost(
+		mockRawHost.ID, mockRawHost.IP, mockRawHost.Name, mockRawHost.Hostname,
+		mockRawHost.Port, mockRawHost.DownloadPort, mockRawHost.ProxyPort, types.HostTypeNormal)
+
+	// A fresh host is never cooling down.
+	assert.False(host.IsUploadCoolingDown(3, time.Minute))
+	assert.True(host.LastUploadFailedAt.Load().IsZero())
+
+	// Below the threshold, the host stays eligible.
+	host.RecordUploadFailure()
+	host.RecordUploadFailure()
+	assert.Equal(int64(2), host.UploadFailedCount.Load())
+	assert.False(host.IsUploadCoolingDown(3, time.Minute))
+
+	// Reaching the threshold within the cooldown window excludes the host.
+	host.RecordUploadFailure()
+	assert.Equal(int64(3), host.UploadFailedCount.Load())
+	assert.True(host.IsUploadCoolingDown(3, time.Minute))
+
+	// A zero threshold or non-positive cooldown disables the cooldown.
+	assert.False(host.IsUploadCoolingDown(0, time.Minute))
+	assert.False(host.IsUploadCoolingDown(3, 0))
+
+	// Once the cooldown elapses the host becomes eligible again (half-open).
+	host.LastUploadFailedAt.Store(time.Now().Add(-2 * time.Minute))
+	assert.False(host.IsUploadCoolingDown(3, time.Minute))
+
+	// Another failure immediately re-enters cooldown.
+	host.RecordUploadFailure()
+	assert.Equal(int64(4), host.UploadFailedCount.Load())
+	assert.True(host.IsUploadCoolingDown(3, time.Minute))
+
+	// A successful upload clears the consecutive failure count.
+	host.ResetUploadFailures()
+	assert.Equal(int64(0), host.UploadFailedCount.Load())
+	assert.False(host.IsUploadCoolingDown(3, time.Minute))
+}
