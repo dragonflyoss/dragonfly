@@ -42,6 +42,17 @@ var (
 
 const (
 	encodeTimeFormat = "2006-01-02 15:04:05.000"
+
+	// encodeRFC3339TimeFormat is RFC 3339 with millisecond precision, as written by log/slog.
+	encodeRFC3339TimeFormat = "2006-01-02T15:04:05.000Z07:00"
+)
+
+const (
+	// ConsoleFormat writes console logs as human-readable text.
+	ConsoleFormat = "console"
+
+	// JSONFormat writes console logs as one JSON object per entry.
+	JSONFormat = "json"
 )
 
 var coreLevel = zap.NewAtomicLevelAt(zapcore.InfoLevel)

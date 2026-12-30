@@ -2,6 +2,7 @@ server:
   name: foo
   logDir: foo
   logLevel: debug
+  logFormat: json
   logMaxSize: 512
   logMaxAge: 5
   logMaxBackups: 3
