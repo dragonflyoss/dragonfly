@@ -746,7 +746,7 @@ func (s *scheduling) filterCachedReplicatePersistentParents(ctx context.Context,
 	replicateParentIDs := make([]string, 0, len(parents))
 	for _, replicateParent := range parents {
 		// Skip if candidate is in the blocklist.
-		if blocklist.Contains(replicateParent.ID) {
+		if blocklist.Contains(replicateParent.Host.ID) {
 			task.Log.Debugf("persistent parent %s host %s is not selected because it is in blocklist", replicateParent.ID, replicateParent.Host.ID)
 			continue
 		}
@@ -985,7 +985,7 @@ func (s *scheduling) filterCachedReplicatePersistentCacheParents(ctx context.Con
 	replicateParentIDs := make([]string, 0, len(parents))
 	for _, replicateParent := range parents {
 		// Skip if candidate is in the blocklist.
-		if blocklist.Contains(replicateParent.ID) {
+		if blocklist.Contains(replicateParent.Host.ID) {
 			task.Log.Debugf("persistent cache parent %s host %s is not selected because it is in blocklist", replicateParent.ID, replicateParent.Host.ID)
 			continue
 		}
