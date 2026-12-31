@@ -1947,7 +1947,7 @@ func TestScheduling_FindReplicatePersistentHosts(t *testing.T) {
 			name: "ineligible cached parents are filtered and replicate hosts are found",
 			mock: func(task *persistent.Task, blocklist set.SafeSet[string], mt *persistent.MockTaskManagerMockRecorder, mp *persistent.MockPeerManagerMockRecorder, mh *persistent.MockHostManagerMockRecorder) ([]*persistent.Peer, []*persistent.Host) {
 				blocklisted := mockPersistentPeer(persistent.PeerStateSucceeded, false, task, mockPersistentHost("blocklisted", mockHostIDC, false, 1000))
-				blocklist.Add(blocklisted.ID)
+				blocklist.Add(blocklisted.Host.ID)
 				persistentPeer := mockPersistentPeer(persistent.PeerStateSucceeded, true, task, mockPersistentHost("persistent", mockHostIDC, false, 1000))
 				parents := []*persistent.Peer{
 					blocklisted,
@@ -2235,7 +2235,7 @@ func TestScheduling_FindReplicatePersistentCacheHosts(t *testing.T) {
 			name: "ineligible cached parents are filtered and replicate hosts are found",
 			mock: func(task *persistentcache.Task, blocklist set.SafeSet[string], mt *persistentcache.MockTaskManagerMockRecorder, mp *persistentcache.MockPeerManagerMockRecorder, mh *persistentcache.MockHostManagerMockRecorder) ([]*persistentcache.Peer, []*persistentcache.Host) {
 				blocklisted := mockPersistentCachePeer(persistentcache.PeerStateSucceeded, false, task, mockPersistentCacheHost("blocklisted", mockHostIDC, false, 1000))
-				blocklist.Add(blocklisted.ID)
+				blocklist.Add(blocklisted.Host.ID)
 				persistentPeer := mockPersistentCachePeer(persistentcache.PeerStateSucceeded, true, task, mockPersistentCacheHost("persistent", mockHostIDC, false, 1000))
 				parents := []*persistentcache.Peer{
 					blocklisted,
