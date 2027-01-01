@@ -148,6 +148,11 @@ type Task struct {
 	// Task state machine.
 	FSM *fsm.FSM
 
+	// DownloadStateMu serializes download success and failure reports for the task,
+	// keeping state checks and transitions in the same critical section so that a
+	// late back-to-source failure cannot overwrite a succeeded task.
+	DownloadStateMu sync.Mutex
+
 	// Piece sync map.
 	Pieces *sync.Map
 
